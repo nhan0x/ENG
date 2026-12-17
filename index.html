@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Speaking English 2</title>
+<meta name="claude:search" content="Trang ôn tập Speaking tiếng Anh với 4 chủ đề thi nói (thời gian rảnh, công việc mơ ước, địa điểm yêu thích, giải trí xưa và nay). Có 5 chế độ học: flashcard lật thẻ, tự kiểm tra gõ câu trả lời, điền từ còn thiếu, đọc bài mẫu đầy đủ, và nghe phát âm bằng giọng đọc máy. Giống một bộ flashcard luyện thi nói kết hợp cheat sheet và bài tập điền từ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---- design tokens ---- */
+  :root{
+    --bg:#f1f1f7;
+    --surface:#ffffff;
+    --surface-2:#eceefa;
+    --text:#1b1c2b;
+    --text-dim:#5c5e74;
+    --border:#d9dae8;
+    --accent:#4338ca;
+    --accent-2:#6d28d9;
+    --accent-soft:#e6e3fb;
+    --amber:#b45309;
+    --amber-soft:#fdeacb;
+    --good:#15803d;
+    --good-soft:#dcfce7;
+    --bad:#b91c1c;
+    --bad-soft:#fee2e2;
+    --radius:18px;
+    --radius-sm:10px;
+    --font-display:'Sora',system-ui,sans-serif;
+    --font-body:'IBM Plex Sans',system-ui,sans-serif;
+    color-scheme: light;
+    /* layout idea: sticky header (title+search meta+mode tabs+topic chips) above a single scrollable content card; modes switch via hash routing */
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:var(--font-display);}
+  h1,h2,h3{text-wrap:balance;}
+
+  a{color:var(--accent);}
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:0 16px 48px;
+  }
+
+  header.top{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--bg);
+    padding-top:18px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--border);
+  }
+  .title-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:0 16px;
+  }
+  .title-row h1{
+    font-size:1.45rem;
+    margin:0;
+    font-weight:800;
+    letter-spacing:-0.01em;
+  }
+  .title-row .sub{
+    font-size:0.82rem;
+    color:var(--text-dim);
+    margin-top:2px;
+  }
+  .progress-pill{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:0.8rem;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .progress-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--good);}
+
+  nav.modes{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding:12px 16px 2px;
+    scrollbar-width:none;
+  }
+  nav.modes::-webkit-scrollbar{display:none;}
+  nav.modes button{
+    flex:0 0 auto;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text-dim);
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:0.86rem;
+    padding:9px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  nav.modes button.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  nav.modes button:hover:not(.active){border-color:var(--accent);color:var(--text);}
+
+  .chips{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding:8px 16px 14px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text-dim);
+    font-size:0.78rem;
+    font-weight:600;
+    padding:6px 12px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  .chip.active{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+
+  main{padding-top:18px;}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .stat{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+  }
+  .stat .label{font-size:0.72rem;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+  .stat .value{font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-top:2px;}
+  .meter{height:6px;border-radius:4px;background:var(--surface-2);margin-top:8px;overflow:hidden;}
+  .meter > span{display:block;height:100%;background:var(--good);border-radius:4px;transition:width .3s;}
+
+  /* ---- flashcard ---- */
+  .flash-stage{
+    perspective:1400px;
+    margin-bottom:16px;
+  }
+  .flash-card{
+    position:relative;
+    min-height:260px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform .45s cubic-bezier(.22,1,.36,1);
+  }
+  .flash-card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:14px;
+  }
+  .face.front{background:var(--surface);}
+  .face.back{
+    background:var(--accent-soft);
+    transform:rotateY(180deg);
+  }
+  .face .tag{
+    align-self:flex-start;
+    font-size:0.72rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--accent);
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:3px 10px;
+    border-radius:999px;
+  }
+  .face .qtext{font-family:var(--font-display);font-size:1.3rem;font-weight:700;line-height:1.35;}
+  .face .atext{font-size:1.08rem;line-height:1.5;}
+  .face .hint{font-size:0.78rem;color:var(--text-dim);}
+
+  .row-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:0.88rem;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+    padding:9px 16px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn:hover{border-color:var(--accent);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.primary:hover{opacity:.92;}
+  .btn.good{background:var(--good-soft);border-color:var(--good);color:var(--good);}
+  .btn.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);}
+  .btn.ghost{background:transparent;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.small{padding:6px 11px;font-size:0.78rem;}
+
+  .flash-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+
+  /* ---- quiz ---- */
+  .quiz-q{font-family:var(--font-display);font-size:1.25rem;font-weight:700;margin:0 0 4px;line-height:1.4;}
+  textarea{
+    width:100%;
+    min-height:90px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:1rem;
+    padding:12px;
+    resize:vertical;
+  }
+  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .model-answer{
+    margin-top:14px;
+    padding:14px 16px;
+    background:var(--accent-soft);
+    border-radius:var(--radius-sm);
+    font-size:1.02rem;
+    line-height:1.55;
+  }
+  .model-answer .lbl{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-bottom:4px;}
+
+  /* ---- fill blank ---- */
+  .fill-sentence{font-size:1.15rem;line-height:1.8;font-family:var(--font-display);font-weight:600;}
+  .blank-input{
+    display:inline-block;
+    width:auto;
+    min-width:90px;
+    border:none;
+    border-bottom:2px solid var(--accent);
+    background:transparent;
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:1rem;
+    color:var(--accent);
+    text-align:center;
+    padding:2px 4px;
+  }
+  .blank-input.correct{border-color:var(--good);color:var(--good);}
+  .blank-input.wrong{border-color:var(--bad);color:var(--bad);}
+  .fill-feedback{margin-top:12px;font-size:0.92rem;}
+  .fill-feedback.correct{color:var(--good);}
+  .fill-feedback.wrong{color:var(--bad);}
+
+  /* ---- essay ---- */
+  .essay-block{margin-bottom:28px;}
+  .essay-block h2{font-size:1.15rem;margin:0 0 4px;}
+  .essay-block .meta{font-size:0.78rem;color:var(--text-dim);margin-bottom:10px;}
+  .essay-block p{line-height:1.7;font-size:1rem;margin:0 0 12px;}
+  .essay-block p:last-of-type{margin-bottom:0;}
+
+  /* ---- audio player (seek bar) ---- */
+  .player{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    margin:0 0 16px;
+  }
+  .player .pl-seek{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:8px;margin:4px 0 10px;
+    border-radius:999px;cursor:pointer;outline:none;
+    background:linear-gradient(to right,var(--accent) var(--pct,0%),var(--border) var(--pct,0%));
+  }
+  .player .pl-seek::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--surface);
+    box-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .player .pl-seek::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--surface);
+  }
+  .player .pl-seek:focus-visible{box-shadow:0 0 0 3px var(--accent-soft);}
+  .player .pl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .player .pl-time{font-size:0.82rem;font-variant-numeric:tabular-nums;color:var(--text-dim);margin-left:4px;}
+  .player .pl-speed{margin-left:auto;}
+  .player .pl-main{
+    width:42px;height:42px;padding:0;justify-content:center;font-size:1.05rem;
+    background:var(--accent);border-color:var(--accent);color:#fff;
+  }
+  .player .pl-msg{font-size:0.8rem;color:var(--bad);margin-top:8px;}
+  /* ---- Docs mode ---- */
+  .doc-parts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .doc-part{
+    text-align:left;font-family:var(--font-body);cursor:pointer;
+    background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    padding:12px 14px;color:var(--text);
+  }
+  .doc-part .k{font-size:0.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);}
+  .doc-part .t{font-weight:700;font-size:0.98rem;margin-top:2px;}
+  .doc-part .d{font-size:0.78rem;color:var(--text-dim);margin-top:2px;}
+  .doc-part:hover{border-color:var(--accent);}
+  .doc-part.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-soft);}
+  .doc-part.active .k{color:var(--accent);}
+  .pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 14px;}
+  .pager .pg{
+    font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer;
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:7px 14px;
+  }
+  .pager .pg:hover:not(:disabled){border-color:var(--accent);}
+  .pager .pg.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .pager .pg:disabled{opacity:.4;cursor:not-allowed;}
+  .paper{
+    background:#fff;color:#202124;
+    border:1px solid #dadce0;border-radius:4px;
+    box-shadow:0 1px 3px rgba(60,64,67,.18),0 4px 12px rgba(60,64,67,.08);
+    padding:48px 56px;margin:0 auto 14px;
+    font-family:Arial,"Helvetica Neue",sans-serif;font-size:1.02rem;line-height:1.65;
+  }
+  .paper h2{font-family:Arial,"Helvetica Neue",sans-serif;font-size:1.45rem;font-weight:700;margin:0 0 4px;line-height:1.3;}
+  .paper .doc-sub{font-size:0.85rem;color:#5f6368;margin-bottom:22px;}
+  .paper .exam-badge{display:inline-block;background:#fdeacb;color:#8a4b08;font-size:0.72rem;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:10px;}
+  .paper .qa{margin:0 0 20px;}
+  .paper .qa-q{font-weight:400;}
+  .paper .qa-q .num{font-weight:700;margin-right:4px;}
+  .paper .qa-q .star{color:#b45309;font-weight:700;}
+  .paper .qa-a{margin-top:3px;font-weight:700;color:#14213d;}
+  .paper .qa-a .lbl{color:#4338ca;}
+  .paper .icon-btn{width:26px;height:26px;font-size:0.8rem;vertical-align:middle;margin-left:4px;}
+  .paper .doc-note{margin-top:24px;padding-top:12px;border-top:1px solid #e0e0e0;font-size:0.85rem;color:#5f6368;font-style:italic;}
+  .paper .essay-block{margin:0;}
+  .paper .essay-block h2{display:none;}
+  .paper .essay-block .meta{color:#5f6368;}
+  .paper .essay-block p{font-size:1.02rem;line-height:1.75;}
+  @media (max-width:640px){
+    .paper{padding:24px 18px;}
+    .doc-parts{grid-template-columns:1fr;}
+  }
+
+  /* ---- vocab highlight ---- */
+  mark.vocab{
+    background:var(--amber-soft);color:var(--text);
+    font-weight:800;border-radius:4px;padding:1px 3px;
+    border-bottom:2px solid var(--amber);cursor:pointer;
+  }
+  .vocab-bar{
+    position:fixed;z-index:1000;display:flex;align-items:center;gap:6px;
+    background:var(--text);color:var(--bg);
+    padding:6px 8px;border-radius:999px;font-size:0.82rem;
+    box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px);
+  }
+  .vocab-bar[hidden]{display:none;}
+  .vocab-bar .vb-word{font-weight:700;padding:0 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vocab-bar button{
+    font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;
+    padding:5px 11px;background:var(--accent);color:#fff;white-space:nowrap;
+  }
+  .vocab-bar button[data-vb="del"]{background:var(--bad);}
+  .vocab-panel{margin-top:16px;}
+  .vocab-panel h3{margin:0 0 4px;font-size:1.05rem;}
+  .vocab-panel .hint{font-size:0.8rem;color:var(--text-dim);margin-bottom:12px;}
+  .vocab-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .vocab-chip{
+    display:inline-flex;align-items:center;background:var(--amber-soft);
+    border:1px solid var(--amber);border-radius:999px;overflow:hidden;font-weight:700;
+  }
+  .vocab-chip button{font:inherit;color:var(--text);background:transparent;border:0;cursor:pointer;padding:6px 10px;}
+  .vocab-chip button:hover{background:rgba(0,0,0,.12);}
+  .vocab-chip .x{padding-left:2px;color:var(--text-dim);}
+  .header-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+  /* ---- speak list ---- */
+  .speak-item{
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .speak-item .q{font-weight:700;margin-bottom:6px;line-height:1.4;}
+  .speak-item .a{color:var(--text-dim);line-height:1.5;margin-bottom:8px;}
+  .icon-btn{
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    border-radius:999px;
+    width:34px;height:34px;
+    display:inline-flex;
+    align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:1rem;
+  }
+  .icon-btn:hover{border-color:var(--accent);}
+  .rate-select{
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:0.8rem;
+    font-weight:600;
+    font-family:var(--font-body);
+  }
+
+  .status-badge{
+    font-size:0.68rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .status-badge.known{background:var(--good-soft);color:var(--good);}
+  .status-badge.review{background:var(--amber-soft);color:var(--amber);}
+  .status-badge.new{background:var(--surface-2);color:var(--text-dim);}
+
+  .empty-note{
+    text-align:center;
+    color:var(--text-dim);
+    padding:30px 10px;
+    font-size:0.95rem;
+  }
+
+  footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:0.76rem;
+    padding:30px 16px 10px;
+  }
+
+  @media (max-width:480px){
+    .face{padding:20px;}
+    .face .qtext{font-size:1.1rem;}
+    .card{padding:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="title-row">
+    <div>
+      <h1>🗣️ Ôn tập Speaking · English 2</h1>
+      <div class="sub">4 chủ đề thi nói · 59 câu hỏi &amp; đáp án mẫu</div>
+    </div>
+    <div class="header-tools">
+      <select class="rate-select" id="voiceSelect" title="Chọn giọng đọc" aria-label="Chọn giọng đọc"></select>
+      <div class="progress-pill"><span class="dot"></span><span id="globalProgressText">0/59 đã thuộc</span></div>
+    </div>
+  </div>
+  <nav class="modes" id="modeNav">
+    <button data-mode="docs">📄 Tài liệu</button>
+    <button data-mode="flashcards">🃏 Flashcard</button>
+    <button data-mode="quiz">✍️ Tự kiểm tra</button>
+    <button data-mode="fill">🧩 Điền từ</button>
+    <button data-mode="essay">📖 Bài mẫu</button>
+    <button data-mode="speak">🔊 Nghe &amp; luyện nói</button>
+  </nav>
+  <div class="chips" id="topicChips"></div>
+</header>
+
+<div class="wrap">
+  <main id="main"></main>
+  <footer>
+    Dữ liệu từ tài liệu Speaking Topic 1–4 · Tiến độ học được lưu riêng trên trình duyệt này (localStorage), không đồng bộ nơi khác.
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+========================================================= */
+const TOPICS = [
+  {
+    id: 1,
+    short: "Chủ đề 1",
+    title: "Thời gian rảnh & tuần không màn hình",
+    titleEn: "Free time activities & a screen-free week",
+    essay: {
+      wordCount: 365,
+      paragraphs: [
+        `Good afternoon, teachers. My full name is Nguyễn Thiện Nhân, and I am 17 years old. I am a student at FPT Polytechnic HCM, and my major is Software Development. I come from Vietnam. Today, I would like to talk about my free time activities and a screen-free week.`,
+        `Firstly, I will talk about my free time activities. In my free time, I often play the piano. It is an indoor activity, and I usually spend about two hours doing it. I usually do it in the evening at home and church, about three times a week, and I often do it by myself.`,
+        `In a week, I spend about 119 hours in front of a screen, because I use my laptop and my phone for study, work, and entertainment. I think I need a screen-free week because too much screen time is bad for my eyes, my sleep, and my health. It is also important to reduce my screen time in the future. I can't stop using screens completely, but I can use them less and have a healthier life.`,
+        `Secondly, I would like to talk about activities that I can do during a screen-free week. The first activity is going for a run. It is an outdoor activity. I can do it in the park near my home, early in the morning at about 6 o'clock, with my friends. I like it because it keeps me healthy, and the fresh air makes me feel relaxed.`,
+        `Next, the second activity is reading a book. It is an indoor activity. I can do it at home or in a library, usually at night before I go to bed. I can read alone, or I can read with my friends and share ideas. I like it because it helps me relax and learn new things.`,
+        `In conclusion, I often play the piano in my free time, and during a screen-free week I can go for a run and read a book. Finally, a screen-free week helps me protect my eyes, feel more relaxed, and spend more time with the people I love. That brings me to the end of my talk. Thank you for your listening.`
+      ]
+    },
+    qas: [
+      ["What do you often do in your free time?", "I often play the piano in my free time."],
+      ["Is it an indoor or outdoor activity?", "It is an indoor activity."],
+      ["How much time do you spend doing it?", "I spend about two hours playing the piano each time."],
+      ["When do you do it?", "I usually play in the evening."],
+      ["Where do you do it?", "I play at home or at church."],
+      ["How often do you do it? With whom?", "I play about three times a week, usually by myself."],
+      ["In a week, how many hours do you spend in front of a screen? Why?", "I spend about 119 hours a week in front of screens because I use my laptop and phone for study, work, and entertainment."],
+      ["Do you think you need a screen-free week? Why/Why not?", "Yes. Too much screen time is bad for my eyes, sleep, and health."],
+      ["What activities can you do during a screen-free week? / What activities can you do to reduce your screen time?", "I can go for a run and read a book to reduce my screen time."],
+      ["Is it an outdoor or indoor activity?", "Running is an outdoor activity, while reading is an indoor activity."],
+      ["Where can you do this activity?", "I can run in the park near my home and read at home or in a library."],
+      ["When can you do this activity? With whom?", "I can run with my friends at about 6 a.m. and read alone or with friends at night."],
+      ["* How is this screen-free week different from your normal week?", "I would spend less time on my phone and laptop and more time running, reading, and being with people I love."],
+      ["* What happens if you spend too much time on screens?", "It can harm my eyes, affect my sleep, and be bad for my health."],
+      ["* Do you think it's important to reduce your screen time in the future?", "Yes. I cannot stop using screens completely, but using them less will help me have a healthier life."]
+    ]
+  },
+  {
+    id: 2,
+    short: "Chủ đề 2",
+    title: "Công việc mơ ước",
+    titleEn: "Your dream job",
+    essay: {
+      wordCount: 318,
+      paragraphs: [
+        `Good afternoon, teachers. My full name is Nguyễn Thiện Nhân, and I am 17 years old. I am a student at FPT Polytechnic HCM. My major is Software Development. I come from Vietnam. Today, I want to talk about my dream job.`,
+        `Firstly, I want to talk about my dream job. My dream job is to be a programmer. This job is popular in Vietnam. Many companies need people who can write good software. I can work in an office, or I can work from home. I don't have to wear a uniform. I don't always have to work from nine to five because I can choose my own time. I often work with other people in a team. The workplace is quiet and clean, with a desk and a computer. In this job, I write code and make websites or apps.`,
+        `Next, I want to talk about why I like this job. The good things about this job are that I am well-paid, I can choose my working hours, and I can work from home. I don't have to go out early every morning. I like this job most because I can make something new and useful. The bad things about this job are that I sometimes have to work long hours. I also have to learn new things all the time because computers change very fast.`,
+        `Finally, I want to talk about my educational goals. My major is the same as my dream job because I am studying Software Development now. To get my dream job, I have to finish college, take more courses, and get a degree. I also want to get some certifications and do an internship to get more experience before I graduate.`,
+        `In conclusion, getting my dream job means a lot to me. I'm happy to learn and work for it. That's the end of my talk. Thank you for your listening.`
+      ]
+    },
+    qas: [
+      ["What is your dream job? Is the job popular in your country?", "My dream job is to be a programmer. It is popular in Vietnam because many companies need people who can write software."],
+      ["Where can you work? (in an office or work from home)", "I can work in an office or from home."],
+      ["How many hours do you have to work in a day?", "My working hours can be flexible, so I do not always have to work from nine to five."],
+      ["Do you have to wear a uniform?", "No, I don't have to wear a uniform."],
+      ["How is the workplace?", "The workplace is quiet and clean, with a desk and a computer."],
+      ["What are the good things about this job? (I can / I don't have to)", "It pays well, I can choose my working hours and work from home, and I do not have to go out early every morning."],
+      ["What do you like most about this job? Why?", "I like that I can make something new and useful."],
+      ["What are the bad things about this job? (I have to)", "Sometimes I have to work long hours and keep learning because computers change quickly."],
+      ["Does your current major match your dream job?", "Yes. I am studying Software Development, which matches my dream job."],
+      ["What do you have to do to prepare for getting your dream job? (finish college/ get certifications/ get degrees/ take a course/ train to be/ learn sth/ etc.)", "I have to finish college, take more courses, earn a degree and certifications, and do an internship to gain experience."],
+      ["* Do you prefer: working alone or working on a team? Why?", "I prefer working on a team because programmers often work with other people, and we can share ideas."],
+      ["* Do you prefer: being self-employed or working for other people? Why?", "I prefer working for a company because I can work with a team and gain experience."]
+    ]
+  },
+  {
+    id: 3,
+    short: "Chủ đề 3",
+    title: "Địa điểm yêu thích trong thành phố",
+    titleEn: "Your favorite place in town/city",
+    essay: {
+      wordCount: 321,
+      paragraphs: [
+        `Good morning, teachers. My full name is Nguyễn Thiện Nhân, and I am 17 years old. I am a student at FPT Polytechnic HCM. My major is Software Development. I come from Vietnam. Today, I want to talk about my favorite place in my city.`,
+        `First of all, I want to share with you about some places in my city. I live in Ho Chi Minh City. It is a big and busy city. There are many interesting places, such as museums, parks, markets, restaurants, and shopping centers.`,
+        `Secondly, I want to talk about my favorite place. My favorite place is the Independence Palace because it is beautiful and interesting. It is famous for its history. It is on Nam Ky Khoi Nghia Street. It is near Ben Thanh Market. It is about 8 kilometers from my house. I go there by bus, and it takes about 30 minutes. I usually go there on Sunday morning.`,
+        `The Independence Palace is big and old. There is a big garden with many green trees. In my opinion, it is an amazing place. You can see old rooms and tanks. You can also walk in the garden and take photos. You can drink water or juice there. It is a good place for families and friends.`,
+        `Finally, I want to talk about my experience at that place. I go there two times a year with my friends. We see the old rooms, walk, and take photos. I like the garden most because it is green and beautiful. I don't like one thing. On holidays, there are many people, and there aren't many quiet places. I think people from other places should visit it.`,
+        `In conclusion, there are many interesting places in my city, but I like the Independence Palace most because it is a beautiful place for me to relax. That brings me to the end of my talk. Thank you for your listening.`
+      ]
+    },
+    qas: [
+      ["Where do you live? / Do you live in a big or small town/city?", "I live in Ho Chi Minh City. It is a big and busy city."],
+      ["What are some interesting places in your town/city?", "There are many interesting places, such as museums, parks, markets, restaurants, and shopping centers. For example, there are Ben Thanh Market, the War Remnants Museum, and the Independence Palace."],
+      ["Are there any good schools/ buildings/ restaurants/ shopping centers/ stores/ buildings/ museums/ train stations… in your town/city?", "Yes, there are. There are many good schools and universities, big shopping centers, nice restaurants, interesting museums, and Saigon Railway Station."],
+      ["What is your favorite place? Why?", "My favorite place is the Independence Palace because it is beautiful and interesting."],
+      ["What is it famous for?", "It is famous for its history. It is the place where the Vietnam War ended in 1975."],
+      ["Where is it located? Is it located in a quiet area or a busy area?", "It is on Nam Ky Khoi Nghia Street in the city center, near Ben Thanh Market. It is in a busy area, but inside the palace garden it is quiet."],
+      ["* How far is it from the airport/train station/bus station?", "It is about 8 kilometers from Tan Son Nhat Airport. It takes about 30 minutes to get there by taxi. It is about 3 kilometers from Saigon Railway Station."],
+      ["What does it look like? What is your opinion of it?", "It is big and old. There is a big garden with many green trees. In my opinion, it is an amazing place."],
+      ["What can you see and do there?", "I can see old rooms and tanks. I can also walk in the garden and take photos. I can drink water or juice there, too."],
+      ["Is it a suitable place for families or friends to hang out together? Why?", "Yes, it is. It is big, green, and interesting, so families and friends can walk, take photos, and learn about history together."],
+      ["How often do you go there? With whom?", "I go there two times a year with my friends."],
+      ["What do you like most about it?", "I like the garden most because it is green and beautiful."],
+      ["Is there anything you don't like about that place?", "Yes. On holidays, there are many people, and there aren't many quiet places."],
+      ["Do you recommend that place to other people?", "Yes, I do. I think people from other places should visit it to learn about the history of Vietnam."]
+    ]
+  },
+  {
+    id: 4,
+    short: "Chủ đề 4",
+    title: "Giải trí: hiện tại & quá khứ",
+    titleEn: "Entertainment: present vs. past",
+    essay: null,
+    qas: [
+      ["How many forms of entertainment do you know? What are they?", "I know six forms of entertainment. They are going to the movie theater, concerts, comedy shows, exhibits, plays at the theater, and festivals."],
+      ["What forms of entertainment do you like/dislike? Why?", "I like concerts because I can listen to my favorite songs. I dislike comedy shows because sometimes they are not funny."],
+      ["What do you like doing in your free time?", "I like playing the piano and listening to music in my free time."],
+      ["Do you usually watch TV? What are your favorite TV shows?", "Not very often. I usually watch shows on my laptop. My favorite TV shows are music shows."],
+      ["Where do you watch them? With whom?", "I watch them at home, usually with my family on the weekend."],
+      ["What kinds of events do you love/dislike? Why?", "I love music events because I play the piano and I love music. I dislike very crowded events because they are noisy and hot."],
+      ["Do you prefer indoor events or outdoor events? Why?", "I prefer indoor events because they are comfortable, and I don't have to worry about the rain or the hot weather."],
+      ["Which do you prefer: a comedy show or an exhibit?", "I prefer an exhibit because I can learn new things there."],
+      ["Do you usually go to the movie theater? When do you go there?", "Yes, I do. I usually go to the movie theater on Saturday evening with my friends, about once a month."],
+      ["What did you like doing in your free time when you were 10 years old?", "When I was 10 years old, I liked playing outside with my friends and learning to play the piano."],
+      ["What were your favorite TV shows?", "My favorite TV shows were cartoons, like Doraemon."],
+      ["Where did you watch them? Who did you go with?", "I watched them at home with my family."],
+      ["What kinds of events did you love/dislike? Why?", "I loved the Mid-Autumn Festival because I could carry lanterns and eat mooncakes. I disliked long meetings and speeches because they were boring for me."],
+      ["Did you like going to outdoor events? Why/Why not?", "Yes, I did. I liked them because I could run, play games, and meet many friends."],
+      ["Did you go to a museum/ movie theater/ festival when you were 10 years old?", "Yes, I did. I went to the Mid-Autumn Festival every year, and sometimes I went to the movie theater with my parents."],
+      ["* Do you think your changes are good or bad? Why?", "I think they are both good and bad. Now I can watch shows anytime on my phone, but I spend too much time on screens and I go outside less."],
+      ["* Are there any other forms of entertainment you want to try?", "Yes. I want to try going to a big music festival and a piano concert at the Ho Chi Minh City Opera House."],
+      ["* Do you think your grandparents' generation did more outdoor activities than your generation? In what ways?", "Yes, I do. They didn't have phones or computers, so they played outdoor games, went fishing, and talked with their neighbors more."]
+    ]
+  }
+];
+
+// flatten into one list of card objects {id, topicId, topicShort, q, a}
+const CARDS = [];
+TOPICS.forEach(t=>{
+  t.qas.forEach((qa,i)=>{
+    CARDS.push({ id:`${t.id}-${i}`, topicId:t.id, topicShort:t.short, topicTitle:t.title, q:qa[0], a:qa[1] });
+  });
+});
+
+/* =========================================================
+   PROGRESS (localStorage)
+========================================================= */
+const STORAGE_KEY = "speakingReviewProgressV1";
+let progress = {};
+try{
+  progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+}catch(e){ progress = {}; }
+
+function getStatus(id){ return progress[id] || "new"; }
+function setStatus(id, status){
+  progress[id] = status;
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }catch(e){}
+  renderGlobalProgress();
+}
+function renderGlobalProgress(){
+  const known = CARDS.filter(c=>getStatus(c.id)==="known").length;
+  const el = document.getElementById("globalProgressText");
+  if(el) el.textContent = `${known}/${CARDS.length} đã thuộc`;
+}
+
+/* =========================================================
+   STATE
+========================================================= */
+let currentTopic = "all"; // "all" | topic id number
+const VALID_MODES = ["docs","flashcards","quiz","fill","essay","speak"];
+let currentMode = "docs";
+
+function filteredCards(){
+  if(currentTopic === "all") return CARDS;
+  return CARDS.filter(c=>c.topicId === currentTopic);
+}
+
+/* =========================================================
+   TEXT-TO-SPEECH
+========================================================= */
+/* Audio được tạo sẵn bằng giọng nam Neural (thư mục audio/<giọng>/…mp3).
+   Nếu thiếu file thì tự động quay về giọng đọc của trình duyệt. */
+const AUDIO_DIR = "audio/";
+const VOICES = {
+  andrew:      "👨 Andrew · Mỹ — ấm, tự nhiên",
+  christopher: "👨‍💼 Christopher · Mỹ — rõ, chuẩn",
+  oliver:      "🇬🇧 Oliver · Anh (British)"
+};
+let voiceKey = "andrew";
+let playbackRate = 1;
+try{
+  const v = localStorage.getItem("speakingVoice");
+  if(VOICES[v]) voiceKey = v;
+  const r = parseFloat(localStorage.getItem("speakingRate"));
+  if(r >= 0.5 && r <= 2) playbackRate = r;
+}catch(e){}
+
+let clipAudio = null;
+function stopAllAudio(except){
+  try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+  if(clipAudio && clipAudio !== except){ clipAudio.pause(); clipAudio = null; }
+  document.querySelectorAll(".player audio").forEach(a=>{ if(a !== except) a.pause(); });
+}
+function playClip(name, fallbackText){
+  stopAllAudio();
+  const a = new Audio(`${AUDIO_DIR}${voiceKey}/${name}.mp3`);
+  a.playbackRate = playbackRate;
+  clipAudio = a;
+  a.addEventListener("error", ()=>{ if(clipAudio === a){ clipAudio = null; speak(fallbackText); } });
+  a.play().catch(()=>{});
+}
+function pickMaleVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  const vs = window.speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  return vs.find(v=>/Guy|Andrew|Brian|Christopher|Ryan|Davis|David|Mark|Male/i.test(v.name))
+      || vs.find(v=>/en-US/i.test(v.lang)) || null;
+}
+function speak(text, rate){   // giọng đọc của trình duyệt (dự phòng + đọc từ vựng)
+  try{
+    if(!("speechSynthesis" in window)) { flashToast("Trình duyệt này không hỗ trợ đọc giọng nói."); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = rate || 0.9 * playbackRate;
+    const v = pickMaleVoice();
+    if(v){ u.voice = v; u.lang = v.lang; }
+    window.speechSynthesis.speak(u);
+  }catch(e){ flashToast("Không thể phát âm thanh trên trình duyệt này."); }
+}
+function setPlaybackRate(r){
+  playbackRate = r;
+  try{ localStorage.setItem("speakingRate", String(r)); }catch(e){}
+  document.querySelectorAll(".player audio").forEach(a=>{ a.playbackRate = r; });
+  document.querySelectorAll(".pl-speed, #rateSelect").forEach(sel=>{ sel.value = String(r); });
+  if(clipAudio) clipAudio.playbackRate = r;
+}
+function initVoiceSelect(){
+  const sel = document.getElementById("voiceSelect");
+  sel.innerHTML = Object.entries(VOICES).map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
+  sel.value = voiceKey;
+  sel.onchange = ()=>{
+    voiceKey = sel.value;
+    try{ localStorage.setItem("speakingVoice", voiceKey); }catch(e){}
+    stopAllAudio();
+    renderMain();
+    flashToast("Đã đổi giọng đọc: " + VOICES[voiceKey].replace(/^\S+\s/, ""));
+  };
+}
+
+function fmtTime(sec){
+  if(!isFinite(sec)) sec = 0;
+  return Math.floor(sec/60) + ":" + String(Math.floor(sec%60)).padStart(2,"0");
+}
+function initPlayers(){
+  document.querySelectorAll(".player").forEach(p=>{
+    const audio = p.querySelector("audio");
+    const seek  = p.querySelector(".pl-seek");
+    const time  = p.querySelector(".pl-time");
+    const tog   = p.querySelector('[data-pl="toggle"]');
+    const speed = p.querySelector(".pl-speed");
+    const msg   = p.querySelector(".pl-msg");
+    let dragging = false;
+    audio.playbackRate = playbackRate;
+    speed.value = String(playbackRate);
+
+    const paint = ()=>{
+      const d = audio.duration || 0;
+      if(!dragging && d) seek.value = Math.round(audio.currentTime / d * 1000);
+      seek.style.setProperty("--pct", (seek.value / 10) + "%");
+      time.textContent = fmtTime(audio.currentTime) + " / " + fmtTime(d);
+    };
+    ["loadedmetadata","durationchange","timeupdate","seeked"].forEach(ev=>audio.addEventListener(ev, paint));
+    audio.addEventListener("play",  ()=>{ stopAllAudio(audio); tog.textContent = "⏸"; tog.title = "Tạm dừng"; });
+    audio.addEventListener("pause", ()=>{ tog.textContent = "▶"; tog.title = "Phát"; });
+    audio.addEventListener("ended", ()=>{ tog.textContent = "▶"; tog.title = "Phát lại"; });
+    audio.addEventListener("error", ()=>{
+      msg.hidden = false;
+      msg.textContent = "Không tìm thấy file audio. Hãy để thư mục \"audio\" nằm cạnh file HTML này.";
+    });
+
+    tog.onclick = ()=>{ if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); };
+    p.querySelector('[data-pl="back"]').onclick = ()=>{ audio.currentTime = Math.max(0, audio.currentTime - 5); };
+    p.querySelector('[data-pl="fwd"]').onclick  = ()=>{ audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5); };
+    seek.addEventListener("input", ()=>{
+      dragging = true;
+      if(audio.duration) audio.currentTime = seek.value / 1000 * audio.duration;
+      paint();
+    });
+    seek.addEventListener("change", ()=>{ dragging = false; paint(); });
+    speed.onchange = ()=>setPlaybackRate(parseFloat(speed.value));
+    paint();
+  });
+}
+function flashToast(msg){
+  let t = document.getElementById("toast");
+  if(!t){
+    t = document.createElement("div");
+    t.id = "toast";
+    t.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:0.85rem;z-index:999;opacity:0;transition:opacity .25s;";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = "1";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.style.opacity = "0"; }, 2200);
+}
+
+/* =========================================================
+   FILL-BLANK word picker
+========================================================= */
+const BLANK_STOPWORDS = new Set(["about","after","again","against","because","before","below","between","could","doesn","don","during","every","everyone","everybody","everything","someone","somebody","something","anyone","anybody","anything","nothing","nobody","first","their","there","these","those","through","under","until","where","which","while","would","should","might","cannot","really","actually","basically","generally","usually","sometimes","always","answer","think","guess","mean","sure","quite","pretty","fairly","rather","instead","although","however","therefore","moreover","furthermore","finally","firstly","secondly","thirdly","teachers","listening","today","still","never","maybe","already","other","others","another","often","rarely","hardly","mostly","simply"]);
+
+function pickBlank(answer){
+  const words = answer.match(/[A-Za-zÀ-ỹ']+/g) || [];
+  let candidates = words.filter(w => w.length>=5 && !BLANK_STOPWORDS.has(w.toLowerCase()));
+  if(!candidates.length) candidates = words.filter(w => w.length>=4 && !BLANK_STOPWORDS.has(w.toLowerCase()));
+  if(!candidates.length) candidates = words;
+  candidates.sort((a,b)=> b.length-a.length);
+  return candidates[0] || null;
+}
+
+/* =========================================================
+   RENDER: shared nav / chips
+========================================================= */
+function renderNav(){
+  document.querySelectorAll("#modeNav button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.mode === currentMode);
+  });
+}
+function renderChips(){
+  const wrap = document.getElementById("topicChips");
+  wrap.innerHTML = "";
+  const makeChip = (val,label)=>{
+    const c = document.createElement("button");
+    c.className = "chip" + (currentTopic===val ? " active":"");
+    c.textContent = label;
+    c.onclick = ()=>{
+      currentTopic = val;
+      flashIndex = 0; flashFlipped = false; flashOrder = null;
+      quizIndex = 0; quizRevealed = false;
+      fillIndex = 0; fillChecked = false; fillWasCorrect = null; fillUserAnswer = "";
+      renderChips(); renderMain();
+    };
+    return c;
+  };
+  wrap.appendChild(makeChip("all","Tất cả (59)"));
+  TOPICS.forEach(t=> wrap.appendChild(makeChip(t.id, `${t.short} (${t.qas.length})`)));
+}
+
+/* =========================================================
+   STATS block (used in flashcards/quiz headers)
+========================================================= */
+function statsBlockHTML(){
+  const cards = filteredCards();
+  const known = cards.filter(c=>getStatus(c.id)==="known").length;
+  const review = cards.filter(c=>getStatus(c.id)==="review").length;
+  const neu = cards.length - known - review;
+  const pct = cards.length ? Math.round(known/cards.length*100) : 0;
+  return `
+    <div class="stat-row">
+      <div class="stat">
+        <div class="label">Đã thuộc</div>
+        <div class="value" style="color:var(--good)">${known}</div>
+        <div class="meter"><span style="width:${pct}%;background:var(--good)"></span></div>
+      </div>
+      <div class="stat">
+        <div class="label">Cần ôn lại</div>
+        <div class="value" style="color:var(--amber)">${review}</div>
+        <div class="meter"><span style="width:${cards.length?Math.round(review/cards.length*100):0}%;background:var(--amber)"></span></div>
+      </div>
+      <div class="stat">
+        <div class="label">Chưa học</div>
+        <div class="value" style="color:var(--text-dim)">${neu}</div>
+        <div class="meter"><span style="width:${cards.length?Math.round(neu/cards.length*100):0}%;background:var(--text-dim)"></span></div>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   MODE 1: FLASHCARDS
+========================================================= */
+let flashIndex = 0;
+let flashFlipped = false;
+let flashOrder = null;
+
+function flashDeck(){
+  const cards = filteredCards();
+  if(!flashOrder || flashOrder.length !== cards.length){
+    flashOrder = cards.map((_,i)=>i);
+  }
+  return flashOrder.map(i=>cards[i]).filter(Boolean);
+}
+
+function shuffleFlash(){
+  const cards = filteredCards();
+  flashOrder = cards.map((_,i)=>i);
+  for(let i=flashOrder.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [flashOrder[i],flashOrder[j]] = [flashOrder[j],flashOrder[i]];
+  }
+  flashIndex = 0;
+  flashFlipped = false;
+  renderMain();
+}
+
+function renderFlashcards(){
+  const deck = flashDeck();
+  if(!deck.length){
+    return `<div class="card">${statsBlockHTML()}<div class="empty-note">Không có thẻ nào trong chủ đề này.</div></div>`;
+  }
+  if(flashIndex >= deck.length) flashIndex = 0;
+  const card = deck[flashIndex];
+  const status = getStatus(card.id);
+
+  return `
+    <div class="card">
+      ${statsBlockHTML()}
+      <div class="flash-stage">
+        <div class="flash-card ${flashFlipped?'flipped':''}" id="flashCardEl">
+          <div class="face front">
+            <span class="tag">${card.topicShort}</span>
+            <div class="qtext">${escapeHTML(card.q)}</div>
+            <div class="hint">👆 Nhấn vào thẻ để xem đáp án mẫu</div>
+          </div>
+          <div class="face back">
+            <span class="tag">Đáp án mẫu</span>
+            <div class="atext">${escapeHTML(card.a)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="flash-controls">
+        <div class="row-buttons">
+          <button class="btn" onclick="flashPrev()">◀ Trước</button>
+          <button class="btn" onclick="flashNext()">Tiếp ▶</button>
+          <button class="btn" onclick="shuffleFlash()">🔀 Xáo trộn</button>
+          <button class="btn" data-speak-id="${card.id}" data-speak-field="q">🔊</button>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-dim)">Thẻ ${flashIndex+1}/${deck.length} · <span class="status-badge ${status}">${statusLabel(status)}</span></div>
+      </div>
+      <div class="row-buttons" style="margin-top:14px;">
+        <button class="btn bad" onclick="markFlash('review')">🔁 Chưa thuộc</button>
+        <button class="btn good" onclick="markFlash('known')">✅ Đã thuộc</button>
+      </div>
+    </div>`;
+}
+function statusLabel(s){ return s==="known"?"Đã thuộc":(s==="review"?"Cần ôn":"Chưa học"); }
+
+function flashNext(){
+  const deck = flashDeck();
+  flashIndex = (flashIndex+1) % deck.length;
+  flashFlipped = false;
+  renderMain();
+}
+function flashPrev(){
+  const deck = flashDeck();
+  flashIndex = (flashIndex-1+deck.length) % deck.length;
+  flashFlipped = false;
+  renderMain();
+}
+function flashFlip(){
+  flashFlipped = !flashFlipped;
+  const el = document.getElementById("flashCardEl");
+  if(el) el.classList.toggle("flipped", flashFlipped);
+}
+function markFlash(status){
+  const deck = flashDeck();
+  const card = deck[flashIndex];
+  setStatus(card.id, status);
+  flashNext();
+}
+
+/* =========================================================
+   MODE 2: QUIZ (self-check)
+========================================================= */
+let quizIndex = 0;
+let quizRevealed = false;
+
+function renderQuiz(){
+  const cards = filteredCards();
+  if(!cards.length){
+    return `<div class="card">${statsBlockHTML()}<div class="empty-note">Không có câu hỏi nào trong chủ đề này.</div></div>`;
+  }
+  if(quizIndex >= cards.length) quizIndex = 0;
+  const card = cards[quizIndex];
+  const status = getStatus(card.id);
+
+  return `
+    <div class="card">
+      ${statsBlockHTML()}
+      <span class="tag" style="display:inline-block;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;margin-bottom:10px;">${card.topicShort} · Câu ${quizIndex+1}/${cards.length}</span>
+      <p class="quiz-q">${escapeHTML(card.q)}
+        <button class="icon-btn" style="margin-left:6px;vertical-align:middle;" data-speak-id="${card.id}" data-speak-field="q">🔊</button>
+      </p>
+      <textarea id="quizInput" placeholder="Gõ câu trả lời của bạn bằng tiếng Anh ở đây trước khi xem đáp án mẫu..."></textarea>
+      ${quizRevealed ? `
+        <div class="model-answer">
+          <div class="lbl">Đáp án mẫu</div>
+          ${escapeHTML(card.a)}
+          <div style="margin-top:8px;"><button class="icon-btn" data-speak-id="${card.id}" data-speak-field="a">🔊</button></div>
+        </div>
+        <div class="row-buttons" style="margin-top:14px;">
+          <button class="btn bad" onclick="markQuiz('review')">🔁 Cần ôn thêm</button>
+          <button class="btn good" onclick="markQuiz('known')">✅ Tôi nhớ tốt</button>
+        </div>
+      ` : `
+        <div class="row-buttons" style="margin-top:14px;">
+          <button class="btn primary" onclick="revealQuiz()">Xem đáp án mẫu</button>
+        </div>
+      `}
+      <div style="margin-top:12px;font-size:0.8rem;color:var(--text-dim)">Trạng thái hiện tại: <span class="status-badge ${status}">${statusLabel(status)}</span></div>
+    </div>`;
+}
+function revealQuiz(){ quizRevealed = true; renderMain(); }
+function markQuiz(status){
+  const cards = filteredCards();
+  setStatus(cards[quizIndex].id, status);
+  quizIndex = (quizIndex+1) % cards.length;
+  quizRevealed = false;
+  renderMain();
+}
+
+/* =========================================================
+   MODE 3: FILL IN THE BLANK
+========================================================= */
+let fillIndex = 0;
+let fillChecked = false;
+let fillWasCorrect = null;
+let fillCurrentBlank = null;
+let fillUserAnswer = "";
+
+function renderFill(){
+  const cards = filteredCards();
+  if(!cards.length){
+    return `<div class="card">${statsBlockHTML()}<div class="empty-note">Không có câu hỏi nào trong chủ đề này.</div></div>`;
+  }
+  if(fillIndex >= cards.length) fillIndex = 0;
+  const card = cards[fillIndex];
+  const blank = pickBlank(card.a);
+  fillCurrentBlank = blank;
+
+  let sentenceHTML = escapeHTML(card.a);
+  if(blank){
+    const re = new RegExp("\\b"+blank+"\\b");
+    const idx = card.a.search(re);
+    if(idx >= 0){
+      const before = escapeHTML(card.a.slice(0, idx));
+      const after = escapeHTML(card.a.slice(idx+blank.length));
+      const inputCls = fillChecked ? (fillWasCorrect ? "correct":"wrong") : "";
+      const valueAttr = fillChecked ? `value="${escapeHTML(fillUserAnswer)}"` : "";
+      sentenceHTML = `${before}<input autocomplete="off" spellcheck="false" id="fillInput" class="blank-input ${inputCls}" style="width:${Math.max(80, blank.length*13)}px" placeholder="…" ${valueAttr} ${fillChecked?'disabled':''} /> ${after}`;
+    }
+  }
+
+  return `
+    <div class="card">
+      ${statsBlockHTML()}
+      <span class="tag" style="display:inline-block;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;margin-bottom:12px;">${card.topicShort} · Câu ${fillIndex+1}/${cards.length}</span>
+      <div style="font-size:0.95rem;color:var(--text-dim);margin-bottom:10px;">${escapeHTML(card.q)}</div>
+      <div class="fill-sentence">${sentenceHTML}</div>
+      ${fillChecked ? `<div class="fill-feedback ${fillWasCorrect?'correct':'wrong'}">${fillWasCorrect ? '✅ Chính xác!' : `❌ Chưa đúng — từ cần điền là "<strong>${escapeHTML(blank||'')}</strong>"`}</div>` : ''}
+      <div class="row-buttons" style="margin-top:16px;">
+        ${fillChecked
+          ? `<button class="btn primary" onclick="nextFill()">Câu tiếp theo →</button>`
+          : `<button class="btn primary" onclick="checkFill()">Kiểm tra</button>`}
+        <button class="icon-btn" data-speak-id="${card.id}" data-speak-field="a">🔊</button>
+      </div>
+    </div>`;
+}
+function checkFill(){
+  const input = document.getElementById("fillInput");
+  if(!input || !fillCurrentBlank){ fillChecked = true; fillWasCorrect=false; renderMain(); return; }
+  fillUserAnswer = input.value.trim();
+  fillWasCorrect = fillUserAnswer.toLowerCase() === fillCurrentBlank.toLowerCase();
+  fillChecked = true;
+  renderMain();
+}
+function nextFill(){
+  const cards = filteredCards();
+  fillIndex = (fillIndex+1) % cards.length;
+  fillChecked = false;
+  fillWasCorrect = null;
+  fillUserAnswer = "";
+  renderMain();
+  const input = document.getElementById("fillInput");
+  if(input) input.focus();
+}
+
+/* =========================================================
+   MODE 4: ESSAY
+========================================================= */
+function essayBlockHTML(t){
+  return `<div class="essay-block">
+      <h2>${t.short}: ${escapeHTML(t.title)}</h2>
+      <div class="meta">${t.essay.wordCount} từ · kéo thanh trượt để nghe lại đoạn chưa rõ · bôi đen từ để đánh dấu từ vựng</div>
+      <div class="player">
+        <audio preload="metadata" src="${AUDIO_DIR}${voiceKey}/essay-${t.id}.mp3"></audio>
+        <input type="range" class="pl-seek" min="0" max="1000" step="1" value="0" aria-label="Tua audio">
+        <div class="pl-row">
+          <button class="btn small" data-pl="back" title="Lùi 5 giây">⏪ 5s</button>
+          <button class="btn pl-main" data-pl="toggle" title="Phát">▶</button>
+          <button class="btn small" data-pl="fwd" title="Tới 5 giây">5s ⏩</button>
+          <span class="pl-time">0:00 / 0:00</span>
+          <select class="rate-select pl-speed" title="Tốc độ" aria-label="Tốc độ phát">
+            <option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option>
+            <option value="1">1×</option><option value="1.25">1.25×</option>
+          </select>
+        </div>
+        <div class="pl-msg" hidden></div>
+      </div>
+      ${t.essay.paragraphs.map((p,i)=>`<p data-t="${t.id}" data-i="${i}">${highlightText(p)}</p>`).join("")}
+    </div>`;
+}
+function renderEssay(){
+  const topicsToShow = currentTopic === "all" ? TOPICS : TOPICS.filter(t=>t.id===currentTopic);
+  const blocks = topicsToShow.map(t=>{
+    if(!t.essay){
+      return `<div class="essay-block">
+        <h2>${t.short}: ${escapeHTML(t.title)}</h2>
+        <div class="meta">Chủ đề này chỉ có câu hỏi thảo luận, không có bài mẫu đầy đủ — xem ở chế độ "Tự kiểm tra" hoặc "Nghe &amp; luyện nói".</div>
+      </div>`;
+    }
+    return essayBlockHTML(t);
+  }).join("<hr style='border:none;border-top:1px solid var(--border);margin:24px 0;'>");
+
+  return `<div class="card">${blocks}</div>
+    <div class="card vocab-panel" id="vocabPanel">${vocabPanelInner()}</div>`;
+}
+
+/* =========================================================
+   MODE 0: DOCS — hiển thị như tài liệu gốc, chia 2 phần
+   Phần 1: bài nói Topic 2 (bài thi) · Phần 2: câu hỏi thảo luận 4 topic
+========================================================= */
+const EXAM_TOPIC = 2;
+const DOC_TITLES = {
+  1: "Describe your free time activities and a screen-free week.",
+  2: "Write about your dream job.",
+  3: "Describe your favorite place in town/city.",
+  4: "A comparison of forms of entertainment in the present and in the past."
+};
+let docPart = "exam";            // "exam" | "qa"
+let docTopic = 1;                // trang hiện tại của Phần 2
+try{
+  const st = JSON.parse(localStorage.getItem("speakingDocState") || "{}");
+  if(st.part === "exam" || st.part === "qa") docPart = st.part;
+  if(TOPICS.some(t=>t.id === st.topic)) docTopic = st.topic;
+}catch(e){}
+function saveDocState(){ try{ localStorage.setItem("speakingDocState", JSON.stringify({part:docPart, topic:docTopic})); }catch(e){} }
+function setDocPart(part){ docPart = part; saveDocState(); renderMain(); window.scrollTo(0,0); }
+function setDocTopic(id){
+  if(!TOPICS.some(t=>t.id === id)) return;
+  docTopic = id; docPart = "qa"; saveDocState(); renderMain(); window.scrollTo(0,0);
+}
+function docPagerHTML(){
+  const i = TOPICS.findIndex(t=>t.id === docTopic);
+  const prev = TOPICS[i-1], next = TOPICS[i+1];
+  return `<div class="pager">
+    <button class="pg" data-doc-topic="${prev ? prev.id : ""}" ${prev ? "" : "disabled"}>← Topic ${prev ? prev.id : ""}</button>
+    ${TOPICS.map(t=>`<button class="pg ${t.id===docTopic?"active":""}" data-doc-topic="${t.id}">Topic ${t.id}</button>`).join("")}
+    <button class="pg" data-doc-topic="${next ? next.id : ""}" ${next ? "" : "disabled"}>Topic ${next ? next.id : ""} →</button>
+  </div>`;
+}
+function renderDocs(){
+  const parts = `<div class="doc-parts">
+    <button class="doc-part ${docPart==="exam"?"active":""}" data-doc-part="exam">
+      <div class="k">Phần 1</div><div class="t">🎯 Bài nói để thi — Topic ${EXAM_TOPIC}</div>
+      <div class="d">${escapeHTML(DOC_TITLES[EXAM_TOPIC])}</div>
+    </button>
+    <button class="doc-part ${docPart==="qa"?"active":""}" data-doc-part="qa">
+      <div class="k">Phần 2</div><div class="t">💬 Câu hỏi thảo luận — 4 topic</div>
+      <div class="d">${CARDS.length} câu hỏi · mỗi topic một trang</div>
+    </button>
+  </div>`;
+
+  if(docPart === "exam"){
+    const t = TOPICS.find(x=>x.id === EXAM_TOPIC);
+    return `${parts}
+      <div class="paper">
+        <span class="exam-badge">🎯 Bài thi của bạn</span>
+        <h2>Topic ${t.id}: ${escapeHTML(DOC_TITLES[t.id])}</h2>
+        <div class="doc-sub">Student: Nguyễn Thiện Nhân · ENT213.023</div>
+        ${essayBlockHTML(t)}
+      </div>
+      <div class="card vocab-panel" id="vocabPanel">${vocabPanelInner()}</div>
+      <div class="pager"><button class="pg" data-doc-part="qa">Sang Phần 2: Câu hỏi thảo luận →</button></div>`;
+  }
+
+  const t = TOPICS.find(x=>x.id === docTopic);
+  const items = t.qas.map((qa,i)=>{
+    const id = `${t.id}-${i}`;
+    const star = /^\*\s*/.test(qa[0]);
+    const q = qa[0].replace(/^\*\s*/, "");
+    return `<div class="qa">
+      <div class="qa-q"><span class="num">${i+1}.</span> ${star?'<span class="star" title="Câu hỏi tính điểm cộng">*</span>':""}${escapeHTML(q)}
+        <button class="icon-btn" data-speak-id="${id}" data-speak-field="q" title="Nghe câu hỏi">🔊</button></div>
+      <div class="qa-a"><span class="lbl">Answer:</span> ${escapeHTML(qa[1])}
+        <button class="icon-btn" data-speak-id="${id}" data-speak-field="a" title="Nghe đáp án">🔊</button></div>
+    </div>`;
+  }).join("");
+  return `${parts}
+    ${docPagerHTML()}
+    <div class="paper">
+      <h2>Topic ${t.id}: ${escapeHTML(DOC_TITLES[t.id])}</h2>
+      <div class="doc-sub">Further discussion questions · ${t.qas.length} câu hỏi · trang ${TOPICS.findIndex(x=>x.id===t.id)+1}/${TOPICS.length}</div>
+      ${items}
+      <div class="doc-note">Note: Questions marked by asterisks (*) are for extra points.</div>
+    </div>
+    ${docPagerHTML()}`;
+}
+
+/* =========================================================
+   MODE 5: SPEAK / LISTEN
+========================================================= */
+function renderSpeak(){
+  const cards = filteredCards();
+  const rows = cards.map(c=>`
+    <div class="speak-item">
+      <div class="q">${escapeHTML(c.q)} <button class="icon-btn" data-speak-id="${c.id}" data-speak-field="q" title="Nghe câu hỏi">🔊</button></div>
+      <div class="a">${escapeHTML(c.a)} <button class="icon-btn" data-speak-id="${c.id}" data-speak-field="a" title="Nghe đáp án">🔊</button></div>
+    </div>
+  `).join("");
+  return `
+    <div class="card">
+      <div class="row-buttons" style="margin-bottom:16px;justify-content:space-between;">
+        <div style="font-size:0.88rem;color:var(--text-dim);">Bấm 🔊 để nghe phát âm, sau đó nhại lại (shadowing) để luyện nói.</div>
+        <select class="rate-select" id="rateSelect" onchange="setPlaybackRate(parseFloat(this.value))">
+          <option value="0.75" ${playbackRate===0.75?"selected":""}>🐢 Chậm</option>
+          <option value="1" ${playbackRate===1?"selected":""}>🚶 Vừa</option>
+          <option value="1.25" ${playbackRate===1.25?"selected":""}>🏃 Nhanh</option>
+        </select>
+      </div>
+      ${rows || '<div class="empty-note">Không có câu hỏi nào trong chủ đề này.</div>'}
+    </div>`;
+}
+
+/* =========================================================
+   VOCAB: đánh dấu từ vựng cần nhớ phát âm (lưu trong localStorage)
+========================================================= */
+const VOCAB_KEY = "speakingVocabV1";
+let vocab = [];
+try{
+  const raw = JSON.parse(localStorage.getItem(VOCAB_KEY) || "[]");
+  if(Array.isArray(raw)) vocab = raw.filter(x=>typeof x === "string");
+}catch(e){}
+function saveVocab(){ try{ localStorage.setItem(VOCAB_KEY, JSON.stringify(vocab)); }catch(e){} }
+function normVocab(str){
+  return String(str).replace(/\s+/g," ").trim().replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,"").toLowerCase();
+}
+function escRe(str){ return str.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+function highlightText(text){
+  if(!vocab.length) return escapeHTML(text);
+  const alt = [...vocab].sort((a,b)=>b.length-a.length).map(v=>escRe(v).replace(/ /g,"\\s+")).join("|");
+  const re = new RegExp(`(?<![\\w'’-])(?:${alt})(?![\\w'’-])`, "gi");
+  let out = "", last = 0, m;
+  while((m = re.exec(text))){
+    out += escapeHTML(text.slice(last, m.index)) + '<mark class="vocab">' + escapeHTML(m[0]) + '</mark>';
+    last = m.index + m[0].length;
+  }
+  return out + escapeHTML(text.slice(last));
+}
+function vocabPanelInner(){
+  const chips = vocab.length
+    ? [...vocab].sort().map(w=>`<span class="vocab-chip">
+        <button data-vocab-say="${escapeHTML(w)}" title="Nghe phát âm">🔊 ${escapeHTML(w)}</button>
+        <button class="x" data-vocab-del="${escapeHTML(w)}" title="Bỏ đánh dấu" aria-label="Bỏ đánh dấu ${escapeHTML(w)}">✕</button>
+      </span>`).join("")
+    : '<div class="empty-note">Chưa có từ nào. Bôi đen (hoặc nhấp đúp) một từ trong bài mẫu để đánh dấu.</div>';
+  return `<h3>⭐ Từ vựng cần nhớ phát âm (${vocab.length})</h3>
+    <div class="hint">Bôi đen từ/cụm từ trong bài → chọn "Đánh dấu". Bấm vào từ đã tô để nghe hoặc bỏ đánh dấu.${vocab.length?' <a href="#" data-vocab-clear style="color:var(--bad);">Xóa tất cả</a>':''}</div>
+    <div class="vocab-list">${chips}</div>`;
+}
+function refreshVocab(){
+  document.querySelectorAll(".essay-block p[data-t]").forEach(p=>{
+    const t = TOPICS.find(x=>x.id === Number(p.dataset.t));
+    if(t && t.essay) p.innerHTML = highlightText(t.essay.paragraphs[Number(p.dataset.i)]);
+  });
+  const panel = document.getElementById("vocabPanel");
+  if(panel) panel.innerHTML = vocabPanelInner();
+}
+function addVocab(w){ w = normVocab(w); if(w && !vocab.includes(w)){ vocab.push(w); saveVocab(); refreshVocab(); } }
+function delVocab(w){ vocab = vocab.filter(x=>x !== w); saveVocab(); refreshVocab(); }
+function sayVocab(w){ stopAllAudio(); speak(w, 0.8 * playbackRate); }
+
+let vocabBar = null, vocabWord = "";
+function hideVocabBar(){ if(vocabBar) vocabBar.hidden = true; }
+function showVocabBar(rect, word, marked){
+  if(!vocabBar){
+    vocabBar = document.createElement("div");
+    vocabBar.className = "vocab-bar";
+    vocabBar.addEventListener("mousedown", e=>e.preventDefault());   // giữ nguyên vùng bôi đen
+    vocabBar.addEventListener("click", e=>{
+      const b = e.target.closest("button[data-vb]");
+      if(!b) return;
+      const act = b.dataset.vb, w = vocabWord;
+      if(act === "say"){ sayVocab(w); return; }
+      if(act === "add") addVocab(w);
+      if(act === "del") delVocab(w);
+      hideVocabBar();
+      const sel = window.getSelection(); if(sel) sel.removeAllRanges();
+    });
+    document.body.appendChild(vocabBar);
+  }
+  vocabWord = word;
+  vocabBar.innerHTML = `<span class="vb-word">${escapeHTML(word)}</span>
+    <button data-vb="say">🔊 Nghe</button>
+    <button data-vb="${marked ? "del" : "add"}">${marked ? "✕ Bỏ đánh dấu" : "🖍 Đánh dấu"}</button>`;
+  vocabBar.hidden = false;
+  const w = vocabBar.offsetWidth, h = vocabBar.offsetHeight;
+  let top = rect.top - h - 8;
+  if(top < 8) top = rect.bottom + 8;
+  const left = Math.min(Math.max(8, rect.left + rect.width/2 - w/2), window.innerWidth - w - 8);
+  vocabBar.style.top = top + "px";
+  vocabBar.style.left = left + "px";
+}
+function handleVocabSelection(e){
+  if(currentMode !== "essay" && !(currentMode === "docs" && docPart === "exam")){ hideVocabBar(); return; }
+  if(vocabBar && e && e.target && vocabBar.contains(e.target)) return;
+  const sel = window.getSelection();
+  if(sel && !sel.isCollapsed && sel.rangeCount){
+    const a = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+    const f = sel.focusNode && (sel.focusNode.nodeType === 1 ? sel.focusNode : sel.focusNode.parentElement);
+    const pa = a && a.closest(".essay-block p"), pf = f && f.closest(".essay-block p");
+    const word = normVocab(sel.toString());
+    if(pa && pa === pf && word && word.length <= 40 && word.split(" ").length <= 4){
+      showVocabBar(sel.getRangeAt(0).getBoundingClientRect(), word, vocab.includes(word));
+      return;
+    }
+    hideVocabBar(); return;
+  }
+  const mk = e && e.target && e.target.closest && e.target.closest("mark.vocab");
+  if(mk){ showVocabBar(mk.getBoundingClientRect(), normVocab(mk.textContent), true); return; }
+  hideVocabBar();
+}
+document.addEventListener("mouseup", e=>setTimeout(()=>handleVocabSelection(e), 10));
+document.addEventListener("touchend", e=>setTimeout(()=>handleVocabSelection(e), 350));
+document.addEventListener("keyup", e=>{ if(e.key === "Escape") hideVocabBar(); else if(e.shiftKey) handleVocabSelection(null); });
+window.addEventListener("scroll", hideVocabBar, true);
+document.getElementById("main").addEventListener("click", e=>{
+  const say = e.target.closest("[data-vocab-say]");
+  if(say){ sayVocab(say.dataset.vocabSay); return; }
+  const del = e.target.closest("[data-vocab-del]");
+  if(del){ delVocab(del.dataset.vocabDel); return; }
+  if(e.target.closest("[data-vocab-clear]")){
+    e.preventDefault();
+    if(confirm("Xóa toàn bộ từ vựng đã đánh dấu?")){ vocab = []; saveVocab(); refreshVocab(); }
+  }
+});
+
+/* =========================================================
+   ROUTING / RENDER MAIN
+========================================================= */
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function renderMain(){
+  const main = document.getElementById("main");
+  let html = "";
+  switch(currentMode){
+    case "docs": html = renderDocs(); break;
+    case "flashcards": html = renderFlashcards(); break;
+    case "quiz": html = renderQuiz(); break;
+    case "fill": html = renderFill(); break;
+    case "essay": html = renderEssay(); break;
+    case "speak": html = renderSpeak(); break;
+    default: html = renderDocs();
+  }
+  main.innerHTML = html;
+  renderNav();
+  document.getElementById("topicChips").style.display = currentMode === "docs" ? "none" : "";
+
+  const flashEl = document.getElementById("flashCardEl");
+  if(flashEl){ flashEl.onclick = flashFlip; }
+  const fillInput = document.getElementById("fillInput");
+  if(fillInput){
+    fillInput.onkeydown = (e)=>{ if(e.key==="Enter"){ e.preventDefault(); if(!fillChecked) checkFill(); else nextFill(); } };
+  }
+  initPlayers();
+  renderGlobalProgress();
+}
+
+function setMode(mode){
+  currentMode = mode;
+  location.hash = mode;
+  flashFlipped = false;
+  quizRevealed = false;
+  fillChecked = false;
+  renderMain();
+}
+
+document.getElementById("modeNav").addEventListener("click",(e)=>{
+  const btn = e.target.closest("button[data-mode]");
+  if(btn) setMode(btn.dataset.mode);
+});
+
+document.getElementById("main").addEventListener("click",(e)=>{
+  const pBtn = e.target.closest("[data-doc-part]");
+  if(pBtn){ setDocPart(pBtn.dataset.docPart); return; }
+  const tBtn = e.target.closest("[data-doc-topic]");
+  if(tBtn && !tBtn.disabled){ setDocTopic(Number(tBtn.dataset.docTopic)); return; }
+  const sBtn = e.target.closest("[data-speak-id]");
+  if(sBtn){
+    const card = CARDS.find(c=>c.id===sBtn.dataset.speakId);
+    if(card){
+      const f = sBtn.dataset.speakField;
+      playClip(`${card.id}-${f}`, (f==="q" ? card.q : card.a).replace(/^\*\s*/, ""));
+    }
+  }
+});
+
+window.addEventListener("hashchange", ()=>{
+  const m = location.hash.replace("#","");
+  const valid = VALID_MODES;
+  currentMode = valid.includes(m) ? m : "docs";
+  renderMain();
+});
+
+// Chế độ Điền từ: sau khi đã chấm, nhấn Enter để sang câu tiếp theo
+document.addEventListener("keydown",(e)=>{
+  if(currentMode!=="fill" || !fillChecked) return;
+  if(e.key!=="Enter" || e.defaultPrevented || e.repeat) return;
+  if(e.target.closest && e.target.closest("button, select, a")) return; // để nút tự xử lý Enter của nó
+  e.preventDefault();
+  nextFill();
+});
+
+document.addEventListener("keydown",(e)=>{
+  if(currentMode!=="docs" || docPart!=="qa") return;
+  if(e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT" || e.target.tagName==="SELECT") return;
+  if(e.key==="ArrowRight") setDocTopic(docTopic+1);
+  if(e.key==="ArrowLeft") setDocTopic(docTopic-1);
+});
+
+document.addEventListener("keydown",(e)=>{
+  if(currentMode!=="flashcards") return;
+  if(e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight") flashNext();
+  if(e.key==="ArrowLeft") flashPrev();
+  if(e.key===" "){ e.preventDefault(); flashFlip(); }
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+(function init(){
+  const m = location.hash.replace("#","");
+  const valid = VALID_MODES;
+  currentMode = valid.includes(m) ? m : "docs";
+  renderChips();
+  initVoiceSelect();
+  renderMain();
+})();
+</script>
+</body>
+</html>
