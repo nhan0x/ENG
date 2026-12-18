@@ -776,9 +776,50 @@
     /* ---- Docs mode ---- */
     .doc-parts {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
       margin-bottom: 16px;
+    }
+
+    .hot-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .hot-badge.mid {
+      background: #fdeacb;
+      color: #b45309;
+    }
+
+    .hot-topic-head {
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 22px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--accent-soft);
+    }
+
+    .hot-topic-head:first-of-type {
+      margin-top: 8px;
+    }
+
+    .hot-why {
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: #5f6368;
+      background: #f8f9fc;
+      border-left: 3px solid #f59e0b;
+      padding: 4px 10px;
+      border-radius: 0 6px 6px 0;
     }
 
     .doc-part {
@@ -2120,15 +2161,43 @@
       3: "Describe your favorite place in town/city.",
       4: "A comparison of forms of entertainment in the present and in the past."
     };
-    let docPart = "exam";            // "exam" | "qa"
+    const HOT_QUESTIONS = [
+      // Topic 1
+      { id: "1-0", pct: 95, why: "Câu mở đầu kinh điển của Topic 1, hầu như luôn được hỏi trước tiên." },
+      { id: "1-6", pct: 90, why: "Đánh thẳng vào trọng tâm 'screen-free week' và có vế 'Why?' để chấm khả năng giải thích." },
+      { id: "1-7", pct: 95, why: "Câu hỏi quan điểm cốt lõi của chủ đề 1 — giáo viên rất hay hỏi để kiểm tra cách đưa lý do." },
+      { id: "1-8", pct: 90, why: "Kiểm tra vốn từ vựng các hoạt động thay thế màn hình (trọng tâm bài nói Topic 1)." },
+      { id: "1-13", pct: 85, why: "Câu mở rộng (*) hỏi về tác hại, rất dễ được hỏi nối tiếp để phân loại điểm cao." },
+      // Topic 2 (bài thi của bạn)
+      { id: "2-0", pct: 95, why: "Câu cốt lõi của Topic 2 (chủ đề thi của bạn), gần như chắc chắn hỏi." },
+      { id: "2-5", pct: 90, why: "Kiểm tra trực tiếp cấu trúc ngữ pháp trọng tâm của bài: 'I can' / 'I don't have to'." },
+      { id: "2-7", pct: 90, why: "Giáo viên rất hay hỏi mặt trái song song với mặt tốt + cấu trúc 'I have to'." },
+      { id: "2-9", pct: 95, why: "Liên kết trực tiếp với chuyên ngành đang học tại trường — xác suất hỏi cực cao." },
+      { id: "2-10", pct: 90, why: "Câu tính điểm cộng (*) kinh điển cho sinh viên IT/lập trình, rất hay dùng để chốt bài." },
+      // Topic 3
+      { id: "3-0", pct: 90, why: "Câu dẫn nhập tự nhiên nhất để bắt đầu phần hỏi đáp Topic 3." },
+      { id: "3-3", pct: 95, why: "Trọng tâm chính của toàn bộ Topic 3, hỏi thẳng địa điểm yêu thích + lý do." },
+      { id: "3-4", pct: 90, why: "Câu nối tiếp gần như mặc định ngay sau khi bạn nêu tên địa điểm." },
+      { id: "3-8", pct: 90, why: "Kiểm tra vốn từ miêu tả hoạt động, giáo viên rất thích hỏi." },
+      { id: "3-13", pct: 85, why: "Câu chốt bài quen thuộc để kiểm tra khả năng kết luận và khuyên người khác." },
+      // Topic 4
+      { id: "4-1", pct: 95, why: "Câu tổng quát hỏi cả thích lẫn không thích kèm 'Why?', rất dễ vào đề." },
+      { id: "4-6", pct: 90, why: "Câu so sánh lựa chọn (indoor vs. outdoor) phổ biến trong đề thi nói." },
+      { id: "4-9", pct: 95, why: "Trọng tâm kiểm tra thì Quá khứ đơn (Past Simple) — mục tiêu chính của Topic 4." },
+      { id: "4-15", pct: 90, why: "Câu (*) nối hiện tại với quá khứ, giáo viên cực thích hỏi để chấm điểm cao." },
+      { id: "4-17", pct: 85, why: "Câu (*) so sánh thế hệ rất dễ được chọn làm câu hỏi nâng cao." }
+    ];
+    let docPart = "exam";            // "exam" | "qa" | "hot"
     let docTopic = 1;                // trang hiện tại của Phần 2
+    let docHotTopic = "all";         // bộ lọc topic của Phần 3 ("all" | 1 | 2 | 3 | 4)
     try {
       const st = JSON.parse(localStorage.getItem("speakingDocState") || "{}");
-      if (st.part === "exam" || st.part === "qa") docPart = st.part;
+      if (st.part === "exam" || st.part === "qa" || st.part === "hot") docPart = st.part;
       if (TOPICS.some(t => t.id === st.topic)) docTopic = st.topic;
     } catch (e) { }
     function saveDocState() {try {localStorage.setItem("speakingDocState", JSON.stringify({part: docPart, topic: docTopic}));} catch (e) { } }
     function setDocPart(part) {docPart = part; saveDocState(); renderMain(); window.scrollTo(0, 0);}
+    function setDocHotTopic(val) {docHotTopic = val === "all" ? "all" : Number(val); renderMain();}
     function setDocTopic(id) {
       if (!TOPICS.some(t => t.id === id)) return;
       docTopic = id; docPart = "qa"; saveDocState(); renderMain(); window.scrollTo(0, 0);
@@ -2152,6 +2221,10 @@
       <div class="k">Phần 2</div><div class="t">💬 Câu hỏi thảo luận — 4 topic</div>
       <div class="d">${CARDS.length} câu hỏi · mỗi topic một trang</div>
     </button>
+    <button class="doc-part ${docPart === "hot" ? "active" : ""}" data-doc-part="hot">
+      <div class="k">Phần 3 · Ưu tiên học kỹ</div><div class="t">🔥 Câu hỏi dễ ra nhất — 4 topic</div>
+      <div class="d">${HOT_QUESTIONS.length} câu tủ xác suất cao (85%–95%)</div>
+    </button>
   </div>`;
 
       if (docPart === "exam") {
@@ -2165,6 +2238,50 @@
       </div>
       <div class="card vocab-panel" id="vocabPanel">${vocabPanelInner()}</div>
       <div class="pager"><button class="pg" data-doc-part="qa">Sang Phần 2: Câu hỏi thảo luận →</button></div>`;
+      }
+
+      if (docPart === "hot") {
+        const topicsToShow = docHotTopic === "all" ? TOPICS : TOPICS.filter(t => t.id === docHotTopic);
+        const filterPager = `<div class="pager">
+          <button class="pg ${docHotTopic === "all" ? "active" : ""}" data-doc-hot-topic="all">Tất cả (${HOT_QUESTIONS.length})</button>
+          ${TOPICS.map(t => {
+            const cnt = HOT_QUESTIONS.filter(h => h.id.startsWith(`${t.id}-`)).length;
+            return `<button class="pg ${docHotTopic === t.id ? "active" : ""}" data-doc-hot-topic="${t.id}">Topic ${t.id}${t.id === EXAM_TOPIC ? " ★" : ""} (${cnt})</button>`;
+          }).join("")}
+        </div>`;
+
+        let num = 0;
+        const sections = topicsToShow.map(t => {
+          const list = HOT_QUESTIONS.filter(h => h.id.startsWith(`${t.id}-`));
+          const items = list.map(h => {
+            num++;
+            const card = CARDS.find(c => c.id === h.id);
+            if (!card) return "";
+            const star = /^\*\s*/.test(card.q);
+            const q = card.q.replace(/^\*\s*/, "");
+            const badgeCls = h.pct >= 90 ? "hot-badge" : "hot-badge mid";
+            return `<div class="qa">
+              <div class="qa-q"><span class="num">${num}.</span> ${star ? '<span class="star" title="Câu hỏi tính điểm cộng">*</span>' : ""}${escapeHTML(q)}
+                <span class="${badgeCls}" title="Ước lượng xác suất giáo viên hỏi">🔥 ~${h.pct}%</span>
+                <button class="icon-btn" data-speak-id="${card.id}" data-speak-field="q" title="Nghe câu hỏi">🔊</button></div>
+              <div class="qa-a"><span class="lbl">Answer:</span> ${escapeHTML(card.a)}
+                <button class="icon-btn" data-speak-id="${card.id}" data-speak-field="a" title="Nghe đáp án">🔊</button></div>
+              <div class="hot-why">💡 ${escapeHTML(h.why)}</div>
+            </div>`;
+          }).join("");
+          return `<div class="hot-topic-head">Topic ${t.id}${t.id === EXAM_TOPIC ? " (Bài thi của bạn)" : ""}: ${escapeHTML(DOC_TITLES[t.id])}</div>${items}`;
+        }).join("");
+
+        return `${parts}
+          ${filterPager}
+          <div class="paper">
+            <span class="exam-badge">🔥 Danh sách câu tủ ưu tiên học thuộc trước</span>
+            <h2>Top ${HOT_QUESTIONS.length} câu hỏi giáo viên dễ hỏi nhất (4 Topic)</h2>
+            <div class="doc-sub">Chọn lọc 5 câu trọng tâm nhất mỗi topic dựa trên cấu trúc đề thi nói: câu mở đầu, câu hỏi lý do (Why?), cấu trúc ngữ pháp chính và câu tính điểm cộng (*).</div>
+            ${sections}
+            <div class="doc-note">Mẹo thi nói: Học thuộc chắc 20 câu này trước (đặc biệt là 5 câu của Topic 2), sau đó mở rộng sang toàn bộ 59 câu ở Phần 2.</div>
+          </div>
+          ${filterPager}`;
       }
 
       const t = TOPICS.find(x => x.id === docTopic);
@@ -2395,6 +2512,8 @@
       if (pBtn) {setDocPart(pBtn.dataset.docPart); return;}
       const tBtn = e.target.closest("[data-doc-topic]");
       if (tBtn && !tBtn.disabled) {setDocTopic(Number(tBtn.dataset.docTopic)); return;}
+      const hBtn = e.target.closest("[data-doc-hot-topic]");
+      if (hBtn) {setDocHotTopic(hBtn.dataset.docHotTopic); return;}
       const sBtn = e.target.closest("[data-speak-id]");
       if (sBtn) {
         const card = CARDS.find(c => c.id === sBtn.dataset.speakId);
