@@ -224,6 +224,103 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+
+    .stat:hover {
+      border-color: var(--accent);
+    }
+
+    .stat.active-known {
+      border-color: var(--good);
+      background: var(--good-soft);
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.15);
+    }
+
+    .stat.active-review {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.18);
+    }
+
+    .stat.active-new {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(67, 56, 202, 0.15);
+    }
+
+    .review-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .review-bar.neutral {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .review-bar .rb-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .review-list {
+      margin: -6px 0 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .review-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .review-item:last-child {
+      border-bottom: none;
+    }
+
+    .review-item.current {
+      background: var(--amber-soft);
+    }
+
+    .review-item .ri-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .review-item .ri-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .review-item .ri-q {
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
     }
 
     .stat .label {
@@ -1284,12 +1381,64 @@
        STATE
     ========================================================= */
     let currentTopic = "all"; // "all" | topic id number
+    let statusFilter = "all"; // "all" | "known" | "review" | "new"
+    let reviewListOpen = false;
     const VALID_MODES = ["docs", "flashcards", "quiz", "fill", "essay", "speak"];
     let currentMode = "docs";
 
     function filteredCards() {
       if (currentTopic === "all") return CARDS;
       return CARDS.filter(c => c.topicId === currentTopic);
+    }
+
+    function studyCards() {
+      const cards = filteredCards();
+      if (statusFilter === "all") return cards;
+      return cards.filter(c => getStatus(c.id) === statusFilter);
+    }
+
+    function setStatusFilter(nextFilter, openList = false) {
+      statusFilter = nextFilter;
+      reviewListOpen = openList;
+      flashIndex = 0; flashFlipped = false; flashOrder = null;
+      quizIndex = 0; quizRevealed = false; quizUserAnswer = ""; quizResult = null;
+      fillIndex = 0; fillChecked = false; fillWasCorrect = null; fillUserAnswer = "";
+      renderMain();
+      const input = document.getElementById("quizInput") || document.getElementById("fillInput");
+      if (input && !openList) input.focus();
+    }
+
+    function toggleStatusFilter(target) {
+      setStatusFilter(statusFilter === target ? "all" : target, false);
+    }
+
+    function toggleReviewList() {
+      reviewListOpen = !reviewListOpen;
+      renderMain();
+    }
+
+    function jumpToReviewCard(idx) {
+      if (statusFilter !== "review") {
+        statusFilter = "review";
+      }
+      reviewListOpen = false;
+      flashOrder = null;
+      flashIndex = idx; flashFlipped = false;
+      quizIndex = idx; quizRevealed = false; quizUserAnswer = ""; quizResult = null;
+      fillIndex = idx; fillChecked = false; fillWasCorrect = null; fillUserAnswer = "";
+      renderMain();
+      const input = document.getElementById("quizInput") || document.getElementById("fillInput");
+      if (input) input.focus();
+    }
+
+    function emptyStudyHTML() {
+      if (statusFilter === "review") {
+        return `<div class="empty-note">🎉 Tuyệt vời! Không còn câu nào cần ôn lại trong chủ đề này.<div style="margin-top:12px;"><button class="btn primary" onclick="setStatusFilter('all')">Quay lại tất cả câu hỏi</button></div></div>`;
+      }
+      if (statusFilter !== "all") {
+        return `<div class="empty-note">Không có câu hỏi nào ở trạng thái này.<div style="margin-top:12px;"><button class="btn primary" onclick="setStatusFilter('all')">Quay lại tất cả câu hỏi</button></div></div>`;
+      }
+      return `<div class="empty-note">Không có câu hỏi nào trong chủ đề này.</div>`;
     }
 
     /* =========================================================
@@ -1470,27 +1619,81 @@
     function statsBlockHTML() {
       const cards = filteredCards();
       const known = cards.filter(c => getStatus(c.id) === "known").length;
-      const review = cards.filter(c => getStatus(c.id) === "review").length;
+      const reviewCards = cards.filter(c => getStatus(c.id) === "review");
+      const review = reviewCards.length;
       const neu = cards.length - known - review;
       const pct = cards.length ? Math.round(known / cards.length * 100) : 0;
+
+      let barHTML = "";
+      if (statusFilter === "review") {
+        barHTML = `
+          <div class="review-bar">
+            <span>🔁 Đang ôn tập <strong>${review} câu cần ôn lại</strong></span>
+            <div class="rb-actions">
+              ${review > 0 ? `<button class="btn small" onclick="toggleReviewList()">${reviewListOpen ? "▲ Ẩn danh sách" : `📋 Xem danh sách (${review})`}</button>` : ""}
+              <button class="btn small" onclick="setStatusFilter('all')">✕ Xem tất cả</button>
+            </div>
+          </div>`;
+      } else if (statusFilter === "known" || statusFilter === "new") {
+        const lbl = statusFilter === "known" ? `ĐÃ THUỘC (${known} câu)` : `CHƯA HỌC (${neu} câu)`;
+        barHTML = `
+          <div class="review-bar neutral">
+            <span>🔎 Đang lọc: <strong>${lbl}</strong></span>
+            <div class="rb-actions">
+              <button class="btn small" onclick="setStatusFilter('all')">✕ Xem tất cả</button>
+            </div>
+          </div>`;
+      } else if (review > 0) {
+        barHTML = `
+          <div class="review-bar">
+            <span>🔁 Bạn có <strong>${review} câu cần ôn lại</strong></span>
+            <div class="rb-actions">
+              <button class="btn small" onclick="setStatusFilter('review', true)">📋 Xem danh sách</button>
+              <button class="btn small primary" onclick="setStatusFilter('review', false)">Ôn ngay ${review} câu này →</button>
+            </div>
+          </div>`;
+      }
+
+      let listHTML = "";
+      if (statusFilter === "review" && reviewListOpen && review > 0) {
+        const activeIdx = currentMode === "quiz" ? quizIndex : (currentMode === "flashcards" ? flashIndex : fillIndex);
+        listHTML = `
+          <div class="review-list">
+            ${reviewCards.map((c, idx) => `
+              <div class="review-item ${idx === activeIdx ? "current" : ""}">
+                <div class="ri-text">
+                  <div class="ri-meta">${c.topicShort} · Câu ${idx + 1}/${review}</div>
+                  <div class="ri-q">${escapeHTML(c.q)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <button class="icon-btn" data-speak-id="${c.id}" data-speak-field="q" title="Nghe câu hỏi">🔊</button>
+                  <button class="btn small primary" onclick="jumpToReviewCard(${idx})">Ôn câu này</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>`;
+      }
+
       return `
     <div class="stat-row">
-      <div class="stat">
+      <div class="stat ${statusFilter === "known" ? "active-known" : ""}" onclick="toggleStatusFilter('known')" title="Nhấn để lọc các câu đã thuộc">
         <div class="label">Đã thuộc</div>
         <div class="value" style="color:var(--good)">${known}</div>
         <div class="meter"><span style="width:${pct}%;background:var(--good)"></span></div>
       </div>
-      <div class="stat">
+      <div class="stat ${statusFilter === "review" ? "active-review" : ""}" onclick="toggleStatusFilter('review')" title="Nhấn để ôn riêng các câu cần ôn lại">
         <div class="label">Cần ôn lại</div>
         <div class="value" style="color:var(--amber)">${review}</div>
         <div class="meter"><span style="width:${cards.length ? Math.round(review / cards.length * 100) : 0}%;background:var(--amber)"></span></div>
       </div>
-      <div class="stat">
+      <div class="stat ${statusFilter === "new" ? "active-new" : ""}" onclick="toggleStatusFilter('new')" title="Nhấn để lọc các câu chưa học">
         <div class="label">Chưa học</div>
         <div class="value" style="color:var(--text-dim)">${neu}</div>
         <div class="meter"><span style="width:${cards.length ? Math.round(neu / cards.length * 100) : 0}%;background:var(--text-dim)"></span></div>
       </div>
-    </div>`;
+    </div>
+    ${barHTML}
+    ${listHTML}`;
     }
 
     /* =========================================================
@@ -1501,7 +1704,7 @@
     let flashOrder = null;
 
     function flashDeck() {
-      const cards = filteredCards();
+      const cards = studyCards();
       if (!flashOrder || flashOrder.length !== cards.length) {
         flashOrder = cards.map((_, i) => i);
       }
@@ -1509,7 +1712,7 @@
     }
 
     function shuffleFlash() {
-      const cards = filteredCards();
+      const cards = studyCards();
       flashOrder = cards.map((_, i) => i);
       for (let i = flashOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1523,7 +1726,7 @@
     function renderFlashcards() {
       const deck = flashDeck();
       if (!deck.length) {
-        return `<div class="card">${statsBlockHTML()}<div class="empty-note">Không có thẻ nào trong chủ đề này.</div></div>`;
+        return `<div class="card">${statsBlockHTML()}${emptyStudyHTML()}</div>`;
       }
       if (flashIndex >= deck.length) flashIndex = 0;
       const card = deck[flashIndex];
@@ -1581,8 +1784,17 @@
     }
     function markFlash(status) {
       const deck = flashDeck();
+      if (!deck.length) return;
       const card = deck[flashIndex];
       setStatus(card.id, status);
+      if (statusFilter !== "all" && status !== statusFilter) {
+        flashOrder = null;
+        const nextDeck = flashDeck();
+        if (flashIndex >= nextDeck.length) flashIndex = 0;
+        flashFlipped = false;
+        renderMain();
+        return;
+      }
       flashNext();
     }
 
@@ -1675,9 +1887,9 @@
     }
 
     function renderQuiz() {
-      const cards = filteredCards();
+      const cards = studyCards();
       if (!cards.length) {
-        return `<div class="card">${statsBlockHTML()}<div class="empty-note">Không có câu hỏi nào trong chủ đề này.</div></div>`;
+        return `<div class="card">${statsBlockHTML()}${emptyStudyHTML()}</div>`;
       }
       if (quizIndex >= cards.length) quizIndex = 0;
       const card = cards[quizIndex];
@@ -1745,7 +1957,7 @@
     </div>`;
     }
     function checkQuiz() {
-      const cards = filteredCards();
+      const cards = studyCards();
       if (!cards.length) return;
       const input = document.getElementById("quizInput");
       quizUserAnswer = input ? input.value : quizUserAnswer;
@@ -1760,13 +1972,21 @@
         nextInput.setSelectionRange(len, len);
       }
     }
-    function nextQuiz() {
-      const cards = filteredCards();
-      if (!cards.length) return;
-      if (quizResult) {
-        setStatus(cards[quizIndex].id, quizResult.isCorrect ? "known" : "review");
+    function advanceQuizWithStatus(newStatus) {
+      const beforeCards = studyCards();
+      if (!beforeCards.length) return;
+      const currentCard = beforeCards[quizIndex];
+      if (newStatus) {
+        setStatus(currentCard.id, newStatus);
       }
-      quizIndex = (quizIndex + 1) % cards.length;
+      const afterCards = studyCards();
+      if (!afterCards.length) {
+        quizIndex = 0;
+      } else if (statusFilter !== "all" && newStatus && newStatus !== statusFilter) {
+        if (quizIndex >= afterCards.length) quizIndex = 0;
+      } else {
+        quizIndex = (quizIndex + 1) % afterCards.length;
+      }
       quizRevealed = false;
       quizUserAnswer = "";
       quizResult = null;
@@ -1774,16 +1994,11 @@
       const nextInput = document.getElementById("quizInput");
       if (nextInput) nextInput.focus();
     }
+    function nextQuiz() {
+      advanceQuizWithStatus(quizResult ? (quizResult.isCorrect ? "known" : "review") : null);
+    }
     function markQuiz(status) {
-      const cards = filteredCards();
-      setStatus(cards[quizIndex].id, status);
-      quizIndex = (quizIndex + 1) % cards.length;
-      quizRevealed = false;
-      quizUserAnswer = "";
-      quizResult = null;
-      renderMain();
-      const nextInput = document.getElementById("quizInput");
-      if (nextInput) nextInput.focus();
+      advanceQuizWithStatus(status);
     }
 
     /* =========================================================
@@ -1796,9 +2011,9 @@
     let fillUserAnswer = "";
 
     function renderFill() {
-      const cards = filteredCards();
+      const cards = studyCards();
       if (!cards.length) {
-        return `<div class="card">${statsBlockHTML()}<div class="empty-note">Không có câu hỏi nào trong chủ đề này.</div></div>`;
+        return `<div class="card">${statsBlockHTML()}${emptyStudyHTML()}</div>`;
       }
       if (fillIndex >= cards.length) fillIndex = 0;
       const card = cards[fillIndex];
@@ -1842,7 +2057,8 @@
       renderMain();
     }
     function nextFill() {
-      const cards = filteredCards();
+      const cards = studyCards();
+      if (!cards.length) return;
       fillIndex = (fillIndex + 1) % cards.length;
       fillChecked = false;
       fillWasCorrect = null;
