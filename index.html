@@ -2162,30 +2162,36 @@
       4: "A comparison of forms of entertainment in the present and in the past."
     };
     const HOT_QUESTIONS = [
-      // Topic 1
-      { id: "1-0", pct: 95, why: "Câu mở đầu kinh điển của Topic 1, hầu như luôn được hỏi trước tiên." },
-      { id: "1-6", pct: 90, why: "Đánh thẳng vào trọng tâm 'screen-free week' và có vế 'Why?' để chấm khả năng giải thích." },
-      { id: "1-7", pct: 95, why: "Câu hỏi quan điểm cốt lõi của chủ đề 1 — giáo viên rất hay hỏi để kiểm tra cách đưa lý do." },
-      { id: "1-8", pct: 90, why: "Kiểm tra vốn từ vựng các hoạt động thay thế màn hình (trọng tâm bài nói Topic 1)." },
-      { id: "1-13", pct: 85, why: "Câu mở rộng (*) hỏi về tác hại, rất dễ được hỏi nối tiếp để phân loại điểm cao." },
-      // Topic 2 (bài thi của bạn)
-      { id: "2-0", pct: 95, why: "Câu cốt lõi của Topic 2 (chủ đề thi của bạn), gần như chắc chắn hỏi." },
-      { id: "2-5", pct: 90, why: "Kiểm tra trực tiếp cấu trúc ngữ pháp trọng tâm của bài: 'I can' / 'I don't have to'." },
-      { id: "2-7", pct: 90, why: "Giáo viên rất hay hỏi mặt trái song song với mặt tốt + cấu trúc 'I have to'." },
-      { id: "2-9", pct: 95, why: "Liên kết trực tiếp với chuyên ngành đang học tại trường — xác suất hỏi cực cao." },
-      { id: "2-10", pct: 90, why: "Câu tính điểm cộng (*) kinh điển cho sinh viên IT/lập trình, rất hay dùng để chốt bài." },
-      // Topic 3
-      { id: "3-0", pct: 90, why: "Câu dẫn nhập tự nhiên nhất để bắt đầu phần hỏi đáp Topic 3." },
-      { id: "3-3", pct: 95, why: "Trọng tâm chính của toàn bộ Topic 3, hỏi thẳng địa điểm yêu thích + lý do." },
-      { id: "3-4", pct: 90, why: "Câu nối tiếp gần như mặc định ngay sau khi bạn nêu tên địa điểm." },
-      { id: "3-8", pct: 90, why: "Kiểm tra vốn từ miêu tả hoạt động, giáo viên rất thích hỏi." },
-      { id: "3-13", pct: 85, why: "Câu chốt bài quen thuộc để kiểm tra khả năng kết luận và khuyên người khác." },
-      // Topic 4
-      { id: "4-1", pct: 95, why: "Câu tổng quát hỏi cả thích lẫn không thích kèm 'Why?', rất dễ vào đề." },
-      { id: "4-6", pct: 90, why: "Câu so sánh lựa chọn (indoor vs. outdoor) phổ biến trong đề thi nói." },
-      { id: "4-9", pct: 95, why: "Trọng tâm kiểm tra thì Quá khứ đơn (Past Simple) — mục tiêu chính của Topic 4." },
-      { id: "4-15", pct: 90, why: "Câu (*) nối hiện tại với quá khứ, giáo viên cực thích hỏi để chấm điểm cao." },
-      { id: "4-17", pct: 85, why: "Câu (*) so sánh thế hệ rất dễ được chọn làm câu hỏi nâng cao." }
+      // Topic 1 — Cô đánh dấu đỏ: Câu 1, 7, 9, 15 (+ dự đoán thêm Câu 8)
+      { id: "1-0", teacher: true, why: "Cô đánh dấu đỏ (Câu 1 · Topic 1) — câu mở đầu kinh điển về hoạt động thời gian rảnh." },
+      { id: "1-6", teacher: true, why: "Cô đánh dấu đỏ (Câu 7 · Topic 1) — hỏi số giờ dùng màn hình/tuần + lý do (Why?)." },
+      { id: "1-7", teacher: false, pct: 85, why: "Dự đoán thêm (Câu 8 · Topic 1) — hay bị hỏi nối ngay sau Câu 7 về việc có cần tuần không màn hình không." },
+      { id: "1-8", teacher: true, why: "Cô đánh dấu đỏ (Câu 9 · Topic 1) — hỏi các hoạt động thay thế để giảm thời gian dùng màn hình." },
+      { id: "1-14", teacher: true, why: "Cô đánh dấu đỏ (Câu 15* · Topic 1) — câu tính điểm cộng (*) chốt chủ đề về việc giảm màn hình trong tương lai." },
+
+      // Topic 2 (Bài thi của bạn) — Cô đánh dấu đỏ: Câu 1, 6, 8, 10 (+ dự đoán thêm Câu 11)
+      { id: "2-0", teacher: true, why: "Cô đánh dấu đỏ (Câu 1 · Topic 2) — câu cốt lõi về nghề mơ ước & mức độ phổ biến." },
+      { id: "2-5", teacher: true, why: "Cô đánh dấu đỏ (Câu 6 · Topic 2) — kiểm tra cấu trúc 'I can / I don't have to' (điểm tốt của nghề)." },
+      { id: "2-7", teacher: true, why: "Cô đánh dấu đỏ (Câu 8 · Topic 2) — kiểm tra cấu trúc 'I have to' (điểm bất lợi của nghề)." },
+      { id: "2-9", teacher: true, why: "Cô đánh dấu đỏ (Câu 10 · Topic 2) — hỏi cần chuẩn bị gì để đạt nghề mơ ước (liên kết trực tiếp ngành học)." },
+      { id: "2-10", teacher: false, pct: 90, why: "Dự đoán thêm (Câu 11* · Topic 2) — câu (*) làm việc nhóm hay một mình, rất hay hỏi thêm sinh viên IT để chấm điểm cao." },
+
+      // Topic 3 — Cô đánh dấu đỏ: Câu 1, 4, 8, 9, 10 (+ dự đoán thêm Câu 5)
+      { id: "3-0", teacher: true, why: "Cô đánh dấu đỏ (Câu 1 · Topic 3) — câu mở đầu hỏi nơi sống (thành phố lớn hay nhỏ)." },
+      { id: "3-3", teacher: true, why: "Cô đánh dấu đỏ (Câu 4 · Topic 3) — trọng tâm chủ đề: địa điểm yêu thích và lý do." },
+      { id: "3-4", teacher: false, pct: 85, why: "Dự đoán thêm (Câu 5 · Topic 3) — hay bị hỏi nối tiếp ngay sau Câu 4: địa điểm đó nổi tiếng vì điều gì." },
+      { id: "3-7", teacher: true, why: "Cô đánh dấu đỏ (Câu 8 · Topic 3) — miêu tả địa điểm trông như thế nào và nêu cảm nhận cá nhân." },
+      { id: "3-8", teacher: true, why: "Cô đánh dấu đỏ (Câu 9 · Topic 3) — hỏi có thể xem và làm những hoạt động gì ở đó." },
+      { id: "3-9", teacher: true, why: "Cô đánh dấu đỏ (Câu 10 · Topic 3) — hỏi có phù hợp cho gia đình/bạn bè đi chơi cùng không + lý do." },
+
+      // Topic 4 — Ghi chú cuối file: 1, 2, 7, 8, 10, 11 (+ dự đoán thêm Câu 16)
+      { id: "4-0", teacher: true, why: "Cô dặn ôn kỹ (Câu 1 · Topic 4 — mục 1,2,7,8,10,11) — liệt kê các loại hình giải trí bạn biết." },
+      { id: "4-1", teacher: true, why: "Cô dặn ôn kỹ (Câu 2 · Topic 4 — mục 1,2,7,8,10,11) — loại hình giải trí thích/không thích + lý do (Why?)." },
+      { id: "4-6", teacher: true, why: "Cô dặn ôn kỹ (Câu 7 · Topic 4 — mục 1,2,7,8,10,11) — so sánh thích sự kiện trong nhà hay ngoài trời + lý do." },
+      { id: "4-7", teacher: true, why: "Cô dặn ôn kỹ (Câu 8 · Topic 4 — mục 1,2,7,8,10,11) — chọn giữa comedy show hay exhibit." },
+      { id: "4-9", teacher: true, why: "Cô dặn ôn kỹ (Câu 10 · Topic 4 — mục 1,2,7,8,10,11) — kiểm tra thì Quá khứ đơn: năm 10 tuổi thích làm gì lúc rảnh." },
+      { id: "4-10", teacher: true, why: "Cô dặn ôn kỹ (Câu 11 · Topic 4 — mục 1,2,7,8,10,11) — kiểm tra thì Quá khứ đơn: chương trình TV yêu thích hồi nhỏ." },
+      { id: "4-15", teacher: false, pct: 85, why: "Dự đoán thêm (Câu 16* · Topic 4) — câu (*) hỏi sự thay đổi giải trí xưa & nay là tốt hay xấu để lấy điểm cộng." }
     ];
     let docPart = "exam";            // "exam" | "qa" | "hot"
     let docTopic = 1;                // trang hiện tại của Phần 2
@@ -2222,8 +2228,8 @@
       <div class="d">${CARDS.length} câu hỏi · mỗi topic một trang</div>
     </button>
     <button class="doc-part ${docPart === "hot" ? "active" : ""}" data-doc-part="hot">
-      <div class="k">Phần 3 · Ưu tiên học kỹ</div><div class="t">🔥 Câu hỏi dễ ra nhất — 4 topic</div>
-      <div class="d">${HOT_QUESTIONS.length} câu tủ xác suất cao (85%–95%)</div>
+      <div class="k">Phần 3 · Ưu tiên học kỹ</div><div class="t">🔥 Câu tủ cô dặn ôn — 4 topic</div>
+      <div class="d">${HOT_QUESTIONS.filter(h => h.teacher).length} câu cô đánh dấu + ${HOT_QUESTIONS.filter(h => !h.teacher).length} câu dự đoán thêm</div>
     </button>
   </div>`;
 
@@ -2259,10 +2265,12 @@
             if (!card) return "";
             const star = /^\*\s*/.test(card.q);
             const q = card.q.replace(/^\*\s*/, "");
-            const badgeCls = h.pct >= 90 ? "hot-badge" : "hot-badge mid";
+            const badgeHTML = h.teacher
+              ? `<span class="hot-badge" title="Câu cô giáo đánh dấu dặn ôn kỹ">📌 Cô dặn ôn kỹ</span>`
+              : `<span class="hot-badge mid" title="Câu mở rộng dự đoán xác suất cao">🔮 Dự đoán thêm ~${h.pct}%</span>`;
             return `<div class="qa">
               <div class="qa-q"><span class="num">${num}.</span> ${star ? '<span class="star" title="Câu hỏi tính điểm cộng">*</span>' : ""}${escapeHTML(q)}
-                <span class="${badgeCls}" title="Ước lượng xác suất giáo viên hỏi">🔥 ~${h.pct}%</span>
+                ${badgeHTML}
                 <button class="icon-btn" data-speak-id="${card.id}" data-speak-field="q" title="Nghe câu hỏi">🔊</button></div>
               <div class="qa-a"><span class="lbl">Answer:</span> ${escapeHTML(card.a)}
                 <button class="icon-btn" data-speak-id="${card.id}" data-speak-field="a" title="Nghe đáp án">🔊</button></div>
@@ -2272,14 +2280,16 @@
           return `<div class="hot-topic-head">Topic ${t.id}${t.id === EXAM_TOPIC ? " (Bài thi của bạn)" : ""}: ${escapeHTML(DOC_TITLES[t.id])}</div>${items}`;
         }).join("");
 
+        const teacherCount = HOT_QUESTIONS.filter(h => h.teacher).length;
+        const extraCount = HOT_QUESTIONS.length - teacherCount;
         return `${parts}
           ${filterPager}
           <div class="paper">
-            <span class="exam-badge">🔥 Danh sách câu tủ ưu tiên học thuộc trước</span>
-            <h2>Top ${HOT_QUESTIONS.length} câu hỏi giáo viên dễ hỏi nhất (4 Topic)</h2>
-            <div class="doc-sub">Chọn lọc 5 câu trọng tâm nhất mỗi topic dựa trên cấu trúc đề thi nói: câu mở đầu, câu hỏi lý do (Why?), cấu trúc ngữ pháp chính và câu tính điểm cộng (*).</div>
+            <span class="exam-badge">📌 ${teacherCount} câu cô dặn ôn kỹ · 🔮 ${extraCount} câu dự đoán thêm</span>
+            <h2>Câu hỏi trọng tâm cô dặn ôn &amp; dự đoán ra cao (4 Topic)</h2>
+            <div class="doc-sub">Cập nhật đúng các câu cô đánh dấu đỏ ở Topic 1 (1, 7, 9, 15), Topic 2 (1, 6, 8, 10), Topic 3 (1, 4, 8, 9, 10) và ghi chú Topic 4 (1, 2, 7, 8, 10, 11), kèm 4 câu mở rộng dự đoán thêm — dùng đúng đáp án mẫu của bạn.</div>
             ${sections}
-            <div class="doc-note">Mẹo thi nói: Học thuộc chắc 20 câu này trước (đặc biệt là 5 câu của Topic 2), sau đó mở rộng sang toàn bộ 59 câu ở Phần 2.</div>
+            <div class="doc-note">Mẹo thi nói: Học thuộc nằm lòng ${teacherCount} câu gắn nhãn <strong>📌 Cô dặn ôn kỹ</strong> trước (đặc biệt là Topic 2), sau đó ôn thêm ${extraCount} câu dự đoán và toàn bộ 59 câu ở Phần 2.</div>
           </div>
           ${filterPager}`;
       }
