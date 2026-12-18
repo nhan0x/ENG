@@ -1728,14 +1728,18 @@
         <button class="icon-btn" style="margin-left:6px;vertical-align:middle;" data-speak-id="${card.id}" data-speak-field="q">🔊</button>
       </p>
       <textarea id="quizInput" placeholder="Gõ câu trả lời của bạn bằng tiếng Anh rồi nhấn Enter để kiểm tra ngay...">${escapeHTML(quizUserAnswer)}</textarea>
-      <div class="quiz-hint">Nhấn <strong>Enter</strong> để chấm đúng/sai ngay lập tức · <strong>Shift + Enter</strong> để xuống dòng</div>
+      <div class="quiz-hint">${quizRevealed
+        ? 'Nhấn <strong>Enter</strong> lần nữa để sang câu tiếp theo · hoặc sửa câu trả lời rồi <strong>Enter</strong> để chấm lại'
+        : 'Nhấn <strong>Enter</strong> để chấm đúng/sai ngay lập tức · <strong>Shift + Enter</strong> để xuống dòng'}</div>
       ${resultHTML}
       <div class="row-buttons" style="margin-top:14px;">
-        <button class="btn primary" onclick="checkQuiz()">Kiểm tra (Enter)</button>
         ${quizRevealed ? `
+          <button class="btn primary" onclick="nextQuiz()">Câu tiếp theo (Enter) →</button>
           <button class="btn bad" onclick="markQuiz('review')">🔁 Cần ôn thêm</button>
           <button class="btn good" onclick="markQuiz('known')">✅ Tôi nhớ tốt</button>
-        ` : ""}
+        ` : `
+          <button class="btn primary" onclick="checkQuiz()">Kiểm tra (Enter)</button>
+        `}
       </div>
       <div style="margin-top:12px;font-size:0.8rem;color:var(--text-dim)">Trạng thái hiện tại: <span class="status-badge ${status}">${statusLabel(status)}</span></div>
     </div>`;
@@ -1755,6 +1759,20 @@
         const len = nextInput.value.length;
         nextInput.setSelectionRange(len, len);
       }
+    }
+    function nextQuiz() {
+      const cards = filteredCards();
+      if (!cards.length) return;
+      if (quizResult) {
+        setStatus(cards[quizIndex].id, quizResult.isCorrect ? "known" : "review");
+      }
+      quizIndex = (quizIndex + 1) % cards.length;
+      quizRevealed = false;
+      quizUserAnswer = "";
+      quizResult = null;
+      renderMain();
+      const nextInput = document.getElementById("quizInput");
+      if (nextInput) nextInput.focus();
     }
     function markQuiz(status) {
       const cards = filteredCards();
@@ -2124,7 +2142,11 @@
         quizInput.onkeydown = (e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
-            checkQuiz();
+            if (!quizRevealed || quizInput.value !== quizUserAnswer) {
+              checkQuiz();
+            } else {
+              nextQuiz();
+            }
           }
         };
       }
@@ -2172,6 +2194,15 @@
       const valid = VALID_MODES;
       currentMode = valid.includes(m) ? m : "docs";
       renderMain();
+    });
+
+    // Chế độ Tự kiểm tra: sau khi đã chấm, nhấn Enter để sang câu tiếp theo
+    document.addEventListener("keydown", (e) => {
+      if (currentMode !== "quiz" || !quizRevealed) return;
+      if (e.key !== "Enter" || e.defaultPrevented || e.repeat) return;
+      if (e.target.closest && e.target.closest("button, select, a, textarea")) return;
+      e.preventDefault();
+      nextQuiz();
     });
 
     // Chế độ Điền từ: sau khi đã chấm, nhấn Enter để sang câu tiếp theo
